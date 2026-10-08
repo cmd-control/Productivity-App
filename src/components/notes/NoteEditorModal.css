@@ -1,0 +1,194 @@
+.note-fullview-page-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--canvas-root);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  animation: fullviewFadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+@keyframes fullviewFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Top Header Bar */
+.note-fullview-top-header {
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--canvas-root);
+  border-bottom: 1px solid var(--border-resting);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.note-fullview-back-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rounded-md);
+  background: var(--surface-level-2);
+  border: 1px solid var(--border-resting);
+  color: var(--text-heading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.note-fullview-back-btn:hover {
+  background: var(--surface-level-3);
+  border-color: var(--border-hover);
+  transform: translateX(-1px);
+}
+
+.note-fullview-header-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-heading);
+  letter-spacing: -0.01em;
+}
+
+.note-fullview-save-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  background: linear-gradient(135deg, #F86939 0%, #E05220 100%);
+  border: 1px solid rgba(248, 105, 57, 0.4);
+  border-radius: var(--rounded-full);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(248, 105, 57, 0.35);
+  transition: all var(--transition-fast);
+}
+
+.note-fullview-save-btn:hover {
+  background: linear-gradient(135deg, #FF7E52 0%, #F86939 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), 0 3px 12px rgba(248, 105, 57, 0.45);
+}
+
+.note-fullview-save-btn:active {
+  transform: scale(0.97);
+}
+
+/* Form Body */
+.note-fullview-body-form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 30px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+/* 1. Title Box Container */
+.note-title-box-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.note-title-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.note-title-box-field {
+  width: 100%;
+  background: var(--surface-level-2);
+  border: 1px solid var(--border-resting);
+  border-radius: var(--rounded-md);
+  padding: 12px 16px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--text-heading);
+  outline: none;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 180ms ease;
+}
+
+.note-title-box-field::placeholder {
+  color: var(--text-subtle);
+}
+
+.note-title-box-field:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+
+.note-title-box-field.has-error {
+  border-color: var(--error);
+}
+
+/* 2. Differentiation Divider Line */
+.note-differentiation-line {
+  height: 1px;
+  width: 100%;
+  background: var(--border-resting);
+  margin: 18px 0 14px;
+  flex-shrink: 0;
+}
+
+/* 3. Pure Content Page */
+.note-content-freeform-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.note-content-freeform-textarea {
+  width: 100%;
+  flex: 1;
+  min-height: 280px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 6px 2px;
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--text-heading);
+  font-family: var(--font-family);
+  box-sizing: border-box;
+}
+
+.note-content-freeform-textarea::placeholder {
+  color: var(--text-subtle);
+  font-weight: 400;
+}
+
+.note-content-freeform-textarea.has-error {
+  outline: 1px dashed var(--error);
+  padding: 6px;
+  border-radius: var(--rounded-sm);
+}
+
+.note-validation-message {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--error);
+  font-weight: 500;
+  margin-top: 4px;
+}

@@ -1,0 +1,160 @@
+@import './theme/tokens.css';
+
+/* Universal Box Sizing & Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background-color: #040404;
+  background: 
+    radial-gradient(ellipse 550px 800px at 30% 25%, rgba(255, 145, 0, 0.05) 0%, rgba(255, 120, 0, 0.015) 55%, transparent 75%),
+    #040404;
+  color: var(--text-body);
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 22px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+  user-select: none;
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: transparent;
+  background: transparent;
+}
+
+/* Custom Clean Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-resting);
+  border-radius: var(--rounded-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-hover);
+}
+
+/* Typography Hierarchy Tokens */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family);
+  color: var(--text-heading);
+  font-weight: 600;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+/* Screen & Tab Gentle Smooth Transition */
+@keyframes tabGentleTransition {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-shuttle-bounce {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  animation: tabGentleTransition 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
+/* Analytics dedicated header */
+.analytics-view-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 10px;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.analytics-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.analytics-back-btn,
+.analytics-settings-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--rounded-md);
+  background-color: var(--surface-level-2);
+  border: 1px solid var(--border-resting);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.analytics-back-btn:hover,
+.analytics-settings-btn:hover {
+  background-color: var(--surface-level-3);
+  color: var(--text-heading);
+  border-color: var(--border-hover);
+  transform: translateY(-1px);
+}
+
+.analytics-title-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.analytics-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 28px;
+  color: var(--text-heading);
+}

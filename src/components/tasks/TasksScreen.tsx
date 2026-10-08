@@ -1,0 +1,224 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { ListFilter } from 'lucide-react';
+import { Task, TaskFilterType, InsightCardData } from '../../types/tasks';
+import { INITIAL_TASKS, INSIGHT_CARDS } from './mockData';
+import { TasksHeader } from './TasksHeader';
+import { QuickInsightsCarousel } from './QuickInsightsCarousel';
+import { SegmentedControl, TaskSegment } from './SegmentedControl';
+import { TaskFilterChips } from './TaskFilterChips';
+import { TaskCard } from './TaskCard';
+import { AddTaskModal } from './AddTaskModal';
+import { useScrolled } from '../common/useScrolled';
+import './TasksScreen.css';
+
+interface TasksScreenProps {
+  tasks?: Task[];
+  onTasksChange?: React.Dispatch<React.SetStateAction<Task[]>>;
+  onOpenAnalytics?: () => void;
+  onModalStateChange?: (isOpen: boolean) => void;
+  isAddRequested?: boolean;
+  onAddHandled?: () => void;
+}
+
+export const TasksScreen: React.FC<TasksScreenProps> = ({
+  tasks: controlledTasks,
+  onTasksChange,
+  onOpenAnalytics,
+  onModalStateChange,
+  isAddRequested,
+  onAddHandled
+}) => {
+  const { isScrolled, handleScroll } = useScrolled(8);
+  const [internalTasks, setInternalTasks] = useState<Task[]>(INITIAL_TASKS);
+  const tasks = controlledTasks || internalTasks;
+  const setTasks = onTasksChange || setInternalTasks;
+
+  const [activeSegment, setActiveSegment] = useState<TaskSegment>('active');
+  const [activeFilter, setActiveFilter] = useState<TaskFilterType>('all');
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+
+  // Handle external add request from bottom nav
+  useEffect(() => {
+    if (isAddRequested) {
+      setEditingTask(null);
+      setIsAddModalOpen(true);
+      onAddHandled?.();
+    }
+  }, [isAddRequested, onAddHandled]);
+
+  // Notify parent component about modal/bottom sheet state to hide/show bottom nav
+  const isAnyModalOpen = isAddModalOpen || editingTask !== null;
+
+  useEffect(() => {
+    onModalStateChange?.(isAnyModalOpen);
+    return () => {
+      onModalStateChange?.(false);
+    };
+  }, [isAnyModalOpen, onModalStateChange]);
+
+  // Active / Completed lists
+  const activeTasks = useMemo(() => tasks.filter((t) => !t.isCompleted), [tasks]);
+  const completedTasks = useMemo(() => tasks.filter((t) => t.isCompleted), [tasks]);
+
+  // Compute live insights cards
+  const dynamicInsightCards: InsightCardData[] = useMemo(() => {
+    const total = tasks.length || 1;
+    const completed = completedTasks.length;
+    const percentage = Math.round((completed / total) * 100);
+    const overdueCount = activeTasks.filter((t) => t.dueDateStatus?.type === 'overdue').length;
+
+    return [
+      {
+        ...INSIGHT_CARDS[0],
+        completedCount: completed,
+        totalCount: total,
+        percentageDone: percentage,
+        statusNote: `${activeTasks.length} tasks remaining • ${overdueCount} overdue`
+      },
+      ...INSIGHT_CARDS.slice(1)
+    ];
+  }, [tasks, completedTasks, activeTasks]);
+
+  // Filter tasks based on segment and chip selection
+  const displayedTasks = useMemo(() => {
+    const baseList = activeSegment === 'active' ? activeTasks : completedTasks;
+
+    if (activeFilter === 'all') return baseList;
+    if (activeFilter === 'high') return baseList.filter((t) => t.priority === 'High');
+    if (activeFilter === 'due-today') return baseList.filter((t) => t.dueDateStatus?.type === 'due-today');
+    if (activeFilter === 'overdue') return baseList.filter((t) => t.dueDateStatus?.type === 'overdue');
+    if (activeFilter === 'projects') return baseList.filter((t) => t.category === 'Projects');
+    if (activeFilter === 'college') return baseList.filter((t) => t.category === 'College');
+
+    return baseList;
+  }, [activeSegment, activeTasks, completedTasks, activeFilter]);
+
+  // Toggle task completion
+  const handleToggleComplete = (id: string) => {
+    setTasks((prev) =>
+      prev.map((task) => {
+        if (task.id === id) {
+          return { ...task, isCompleted: !task.isCompleted };
+        }
+        return task;
+      })
+    );
+  };
+
+  // Add new task
+  const handleAddTask = (newTaskData: Omit<Task, 'id' | 'createdAt'>) => {
+    const newTask: Task = {
+      ...newTaskData,
+      id: `task-${Date.now()}`,
+      createdAt: new Date().toISOString()
+    };
+    setTasks((prev) => [newTask, ...prev]);
+    setActiveSegment('active');
+  };
+
+  // Edit existing task
+  const handleUpdateTask = (updatedTask: Task) => {
+    setTasks((prev) =>
+      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task))
+    );
+  };
+
+  // Delete task
+  const handleDeleteTask = (taskId: string) => {
+    setTasks((prev) => prev.filter((task) => task.id !== taskId));
+  };
+
+  const handleOpenEdit = (task: Task) => {
+    setEditingTask(task);
+    setIsAddModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsAddModalOpen(false);
+    setEditingTask(null);
+  };
+
+  return (
+    <div className="tasks-screen-container">
+      {/* Scrollable Tasks Body */}
+      <div className="tasks-scroll-content" onScroll={handleScroll}>
+        {/* Sticky Floating Frosted Glass Header */}
+        <TasksHeader
+          isScrolled={isScrolled}
+          onToggleFilterMenu={() => setActiveFilter('all')}
+          isFilterActive={activeFilter !== 'all'}
+          onOpenAnalytics={onOpenAnalytics}
+        />
+
+        {/* Quick Insights Swipeable Cards */}
+        <QuickInsightsCarousel cards={dynamicInsightCards} />
+
+        {/* Lower Content (transitions smoothly) */}
+        <div className="tasks-lower-content">
+          {/* Active / Completed Segmented Control & Glassy Add Tasks Button */}
+          <div className="tasks-controls-row">
+            <SegmentedControl
+              activeSegment={activeSegment}
+              activeCount={activeTasks.length}
+              completedCount={completedTasks.length}
+              onSelectSegment={setActiveSegment}
+            />
+            <button
+              type="button"
+              className="tasks-add-glass-btn"
+              onClick={() => {
+                setEditingTask(null);
+                setIsAddModalOpen(true);
+              }}
+              aria-label="Add Tasks"
+            >
+              Add Tasks
+            </button>
+          </div>
+
+          {/* Filter Chips */}
+          <TaskFilterChips
+            activeFilter={activeFilter}
+            onSelectFilter={setActiveFilter}
+          />
+
+          {/* Task Cards List */}
+          <div className="tasks-card-list">
+            {displayedTasks.length > 0 ? (
+              displayedTasks.map((task) => (
+                <TaskCard
+                  key={task.id}
+                  task={task}
+                  onToggleComplete={handleToggleComplete}
+                  onEdit={handleOpenEdit}
+                  onDelete={(t) => handleDeleteTask(t.id)}
+                />
+              ))
+            ) : (
+              <div className="empty-tasks-placeholder">
+                <ListFilter size={28} className="empty-icon" />
+                <p className="empty-title">No tasks found</p>
+                <p className="empty-subtitle">
+                  {activeSegment === 'active'
+                    ? 'Try selecting a different filter or tap "+ Add Task" to create one.'
+                    : 'No completed tasks matching this filter.'}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Add / Edit Task Modal Sheet */}
+      <AddTaskModal
+        isOpen={isAnyModalOpen}
+        initialTask={editingTask}
+        onClose={handleCloseModal}
+        onAddTask={handleAddTask}
+        onUpdateTask={handleUpdateTask}
+        onDeleteTask={handleDeleteTask}
+      />
+    </div>
+  );
+};

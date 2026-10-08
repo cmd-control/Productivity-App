@@ -1,0 +1,132 @@
+.tasks-screen-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  background-color: transparent;
+  background: transparent;
+}
+
+.tasks-scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Lower section transition when switching screens */
+@keyframes lowerContentFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tasks-lower-content {
+  display: flex;
+  flex-direction: column;
+  animation: lowerContentFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Controls Row: Segmented Control & Glassy Add Tasks Button Side-by-Side */
+.tasks-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 12px;
+  flex-shrink: 0;
+}
+
+.tasks-controls-row .segmented-control-container {
+  padding: 0;
+  flex: 1;
+}
+
+/* Glassy Add Tasks Button */
+.tasks-add-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--rounded-full);
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  user-select: none;
+}
+
+.tasks-add-glass-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.20);
+  border-top-color: rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.50), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+}
+
+.tasks-add-glass-btn:active {
+  transform: scale(0.96);
+}
+
+.tasks-card-list {
+  padding: 0 20px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Empty State */
+.empty-tasks-placeholder {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 20px;
+  background-color: var(--surface-level-2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px dashed var(--border-resting);
+  border-radius: var(--rounded-lg);
+  margin-top: 6px;
+}
+
+.empty-icon {
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-heading);
+  margin-bottom: 4px;
+}
+
+.empty-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  max-width: 240px;
+  line-height: 1.4;
+}

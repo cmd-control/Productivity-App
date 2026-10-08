@@ -1,0 +1,123 @@
+:root {
+  /* ==========================================================================
+     DESIGN SYSTEM: Midnight Ember - Premium Dark Black (#0B0B0B) + Warm Orange (#FF9F1C / #FFA500)
+     Sleek, calm, modern, and atmospheric dark theme with subtle warm ambient depth
+     ========================================================================== */
+
+  /* Neutral Canvas: Near-black, not pure #000000 */
+  --canvas-root: #0B0B0B;
+  --canvas-gradient-end: #070707;
+  --bg-app: #0B0B0B;
+
+  /* Surface Levels (Layered dark surfaces for visual depth) */
+  --surface-level-1: #121212; /* Recessed panels, tracks, secondary containers */
+  --surface-level-2: #181818; /* Main cards, elevated containers, inputs */
+  --surface-level-3: #222222; /* Interactive hover, flyouts, active surface */
+  
+  --surface-container-lowest: #070707;
+  --surface-container-low: #0E0E0E;
+  --surface-container: #141414;
+  --surface-container-high: #1C1C1C;
+  --surface-container-highest: #242424;
+
+  /* Brand Accent Engine: Warm Premium Orange (#F86939) */
+  --primary: #F86939;            /* Primary buttons, active navigation, key toggles, selected filters */
+  --primary-hover: #E05220;      /* On-hover state for primary buttons */
+  --primary-tint: #FF8F68;       /* Soft glowing warm orange highlight */
+  --primary-ring: rgba(248, 105, 57, 0.25); /* Focus ring */
+  --on-primary: #0B0B0B;         /* High contrast dark text on solid orange */
+  --on-primary-btn: #FFFFFF;     /* Clean text on primary orange buttons */
+
+  /* Secondary Grounding & Warm Highlights */
+  --secondary: #F86939;          /* Warm orange highlights & active metadata */
+  --secondary-container: rgba(248, 105, 57, 0.12);
+  --on-secondary-container: #FFE8CC;
+
+  /* Tertiary Completion / Accent Fill */
+  --tertiary: #F86939;           /* Orange: Completion markers, checkboxes, progress fill */
+  --tertiary-tint: #FFA585;
+  --tertiary-container: rgba(248, 105, 57, 0.15);
+
+  /* Status & Alerts */
+  --error: #FF5C5C;              /* Soft error / overdue text */
+  --error-bg: rgba(255, 92, 92, 0.12); /* Dark crimson */
+  --error-border: rgba(255, 92, 92, 0.3);
+  --error-container: rgba(180, 20, 30, 0.25);
+
+  /* Typography & Structural Inks (High contrast readable) */
+  --text-heading: #F5F5F5;       /* Crisp Pure/Near White (Headings & Primary emphasis) */
+  --text-body: #D4D4D4;          /* Soft Off-White/Light Gray (Operational body) */
+  --text-muted: #A5A5A5;         /* Medium Gray (Secondary metadata, timestamps) */
+  --text-subtle: #6E6E6E;        /* Muted Gray (Auxiliary / disabled hints) */
+  --text-inverse: #0B0B0B;
+
+  /* Structural Borders */
+  --border-resting: rgba(255, 255, 255, 0.07); /* Subtle structural border */
+  --border-active: #F86939;                    /* Focused / active border */
+  --border-hover: rgba(248, 105, 57, 0.35);     /* Hovered card border */
+  --border-divider: rgba(255, 255, 255, 0.05);  /* Subtle divider rules */
+  --border-glass: rgba(255, 255, 255, 0.10);
+  --border-subtle-orange: rgba(248, 105, 57, 0.20);
+
+  /* Elevation & Shadows with Atmospheric Warm Luminescence */
+  --shadow-ambient-card: 0 8px 32px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  --shadow-flyout: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 20px rgba(248, 105, 57, 0.08);
+  --shadow-glow-pill: 0 4px 16px rgba(248, 105, 57, 0.35);
+  --shadow-glow-orange: 0 6px 20px rgba(248, 105, 57, 0.45);
+
+  /* Rounded Radii */
+  --rounded-sm: 0.25rem;   /* 4px */
+  --rounded-default: 0.5rem; /* 8px */
+  --rounded-md: 0.75rem;  /* 12px */
+  --rounded-lg: 1rem;     /* 16px */
+  --rounded-xl: 1.5rem;   /* 24px */
+  --rounded-2xl: 1.75rem; /* 28px */
+  --rounded-full: 9999px; /* Fully rounded pill shape */
+
+  /* Spacing Rhythms */
+  --space-xs: 0.25rem;   /* 4px */
+  --space-sm: 0.5rem;    /* 8px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2.5rem;    /* 40px */
+  
+  --gutter-mobile: 1rem;
+  --margin-mobile: 1.25rem;
+
+  /* Typography Font Stack */
+  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Motion & Ease */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 180ms ease;
+  --transition-smooth: 250ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ==========================================================================
+   MOBILE-SPECIFIC REFINED DARK SURFACES (@media <= 640px)
+   Deeper near-black canvas + richer dark surfaces with crisp card delineation
+   ========================================================================== */
+@media (max-width: 640px) {
+  :root {
+    --canvas-root: #070707;
+    --canvas-gradient-end: #040404;
+    --bg-app: #070707;
+
+    --surface-level-1: #0D0D0D; /* Recessed controls, tracks, secondary wells */
+    --surface-level-2: #131313; /* Main cards, elevated containers, inputs */
+    --surface-level-3: #1B1B1B; /* Active flyouts, elevated modals, hover */
+
+    --surface-container-lowest: #040404;
+    --surface-container-low: #080808;
+    --surface-container: #0E0E0E;
+    --surface-container-high: #151515;
+    --surface-container-highest: #1D1D1D;
+
+    --border-resting: rgba(255, 255, 255, 0.08);
+    --border-glass: rgba(255, 255, 255, 0.11);
+    --border-divider: rgba(255, 255, 255, 0.06);
+
+    --shadow-ambient-card: 0 8px 30px rgba(0, 0, 0, 0.82), 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+}

@@ -1,0 +1,196 @@
+.mobile-viewport-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  background-color: #040404;
+  background: 
+    radial-gradient(ellipse 550px 800px at 30% 25%, rgba(255, 145, 0, 0.05) 0%, rgba(255, 120, 0, 0.015) 55%, transparent 75%),
+    #040404;
+  position: relative;
+  overflow: hidden;
+}
+
+.mobile-shell {
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  max-height: 890px;
+  background-color: #070707;
+  background: 
+    radial-gradient(ellipse 260px 650px at 5% 16%, rgba(255, 145, 0, 0.14) 0%, rgba(255, 120, 0, 0.06) 42%, rgba(255, 95, 0, 0.015) 72%, transparent 88%),
+    radial-gradient(ellipse 200px 450px at -5% 45%, rgba(255, 135, 0, 0.07) 0%, rgba(255, 110, 0, 0.02) 50%, transparent 75%),
+    #070707;
+  border-radius: 44px;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.95), 0 0 25px rgba(0, 0, 0, 0.8);
+  border: 7px solid #141414;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Atmospheric warm orange ambient glows behind the UI - Dimmed subtle professional tint */
+.mobile-shell::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: -60px;
+  width: 280px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 240px 480px at 40% 35%, rgba(255, 145, 0, 0.14) 0%, rgba(255, 115, 0, 0.04) 55%, transparent 80%);
+  filter: blur(55px);
+  -webkit-filter: blur(55px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mobile-shell::after {
+  content: '';
+  position: absolute;
+  top: 240px;
+  left: -70px;
+  width: 240px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 200px 400px at 40% 40%, rgba(255, 140, 0, 0.08) 0%, rgba(255, 110, 0, 0.02) 60%, transparent 80%);
+  filter: blur(60px);
+  -webkit-filter: blur(60px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Simulated Status Bar - Positioned over the top glass header */
+.phone-notch-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px 0;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+.phone-time {
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+
+.phone-notch {
+  width: 92px;
+  height: 18px;
+  background: #000000;
+  border-radius: 14px;
+  box-shadow: inset 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+.phone-status-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #FFFFFF;
+}
+
+.cellular-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 11px;
+}
+
+.cellular-bar {
+  width: 2.5px;
+  background-color: #FFFFFF;
+  border-radius: 0.5px;
+}
+
+.cellular-bar:nth-child(1) { height: 3px; }
+.cellular-bar:nth-child(2) { height: 5px; }
+.cellular-bar:nth-child(3) { height: 7.5px; }
+.cellular-bar:nth-child(4) { height: 10px; }
+
+.wifi-svg {
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.battery-pill {
+  width: 21px;
+  height: 11px;
+  border: 1.2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 3.5px;
+  padding: 1px 1.5px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.battery-pill::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  top: 2.5px;
+  width: 1.5px;
+  height: 3.5px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border-radius: 0 1px 1px 0;
+}
+
+.battery-level {
+  width: 80%;
+  height: 100%;
+  background-color: #FFFFFF;
+  border-radius: 1px;
+}
+
+.mobile-content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* Real mobile devices full bleed with dark black atmosphere & matching subtle vertical tint */
+@media (max-width: 640px) {
+  .mobile-viewport-wrapper {
+    padding: 0;
+    background: #050505;
+  }
+
+  .mobile-shell {
+    max-width: 100%;
+    max-height: 100%;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    background-color: #050505;
+    background: 
+      radial-gradient(ellipse 260px 650px at 5% 16%, rgba(255, 145, 0, 0.14) 0%, rgba(255, 120, 0, 0.06) 42%, rgba(255, 95, 0, 0.015) 72%, transparent 88%),
+      radial-gradient(ellipse 200px 450px at -5% 45%, rgba(255, 135, 0, 0.07) 0%, rgba(255, 110, 0, 0.02) 50%, transparent 75%),
+      #050505;
+  }
+
+  .phone-notch-bar {
+    display: none;
+  }
+}

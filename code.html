@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Analytics - Focus Productivity</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect"/>
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "canvas-desk": "#090C0D",
+            "device-base": "#0D1112",
+            "card-surface": "#13191B",
+            "card-border": "#1D3031",
+            "teal-deep": "#062F33",
+            "teal-primary": "#135C59",
+            "teal-hover": "#18726E",
+            "green-accent": "#2E8767",
+            "sage-soft": "#8FBA96",
+            "text-primary": "#E8F0ED",
+            "text-secondary": "#9AAFAC",
+            "text-muted": "#647874",
+            "status-overdue": "#B87568",
+            "status-disabled": "#425250"
+          },
+          fontFamily: {
+            sans: ["Plus Jakarta Sans", "Inter", "sans-serif"]
+          },
+          boxShadow: {
+            "ambient-card": "0 8px 24px -4px rgba(5, 20, 23, 0.5)",
+            "glow-pill": "0 2px 8px -1px rgba(46, 135, 103, 0.4)",
+            "glass-nav": "inset 0 1px 1px 0 rgba(255, 255, 255, 0.08), 0 12px 32px 0 rgba(0, 0, 0, 0.6)"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas-desk text-text-primary min-h-screen flex items-center justify-center p-0 md:p-6 antialiased selection:bg-teal-primary selection:text-text-primary">
+  <!-- Mobile Presentation Frame -->
+  <div class="relative w-full max-w-[430px] h-[100dvh] md:h-[890px] bg-device-base md:rounded-[44px] shadow-[0_24px_64px_-12px_rgba(0,0,0,0.85)] border-0 md:border-[7px] md:border-[#1E2628] flex flex-col overflow-hidden ring-1 ring-white/5">
+    
+    <!-- Status Bar (Simulated) -->
+    <div class="h-11 px-7 pt-3 pb-1 flex items-center justify-between text-text-secondary text-xs font-semibold select-none shrink-0 z-20">
+      <span>9:41</span>
+      <div class="w-24 h-4 bg-black/40 rounded-full mx-auto hidden md:block"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">signal_cellular_alt</span>
+        <span class="material-symbols-outlined text-[15px]" style="font-variation-settings: 'FILL' 1;">wifi</span>
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">battery_full</span>
+      </div>
+    </div>
+
+    <!-- Scrollable Content -->
+    <main class="flex-1 overflow-y-auto no-scrollbar px-4 pb-28 pt-1 space-y-4">
+      
+      <!-- 1. HEADER SECTION -->
+      <section class="space-y-3 pt-1">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight text-text-primary">Analytics</h1>
+            <p class="text-xs text-text-muted mt-0.5">Performance &amp; behavioral insights</p>
+          </div>
+          <button aria-label="Settings" class="w-9 h-9 flex items-center justify-center rounded-xl bg-card-surface border border-card-border text-text-secondary hover:text-text-primary hover:border-sage-soft/30 transition-colors" type="button">
+            <span class="material-symbols-outlined text-[20px]">settings</span>
+          </button>
+        </div>
+
+        <!-- Segmented Time Selector -->
+        <div class="p-1 bg-card-surface border border-card-border rounded-xl flex items-center gap-1">
+          <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all bg-teal-primary text-text-primary shadow-sm flex items-center justify-center gap-1.5" type="button">
+            <span class="w-1.5 h-1.5 rounded-full bg-sage-soft animate-pulse"></span>
+            7 Days
+          </button>
+          <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-text-secondary hover:text-text-primary transition-colors text-center" type="button">
+            30 Days
+          </button>
+          <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-text-secondary hover:text-text-primary transition-colors text-center" type="button">
+            90 Days
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. PRODUCTIVITY OVERVIEW CARD -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-text-muted">Calculated Velocity</span>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <h2 class="text-xl font-bold text-text-primary">Productivity Score:</h2>
+              <span class="text-xl font-bold text-sage-soft">78</span>
+              <span class="text-xs font-medium text-text-muted">/ 100</span>
+            </div>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-green-accent/15 text-green-accent border border-green-accent/30">
+            <span class="material-symbols-outlined text-[14px]">trending_up</span>
+            +6%
+          </span>
+        </div>
+        <p class="text-xs text-text-secondary">Compared with previous 7-day period</p>
+
+        <!-- Horizontal Multi-tier Progress Breakdown -->
+        <div class="space-y-1.5 pt-1">
+          <div class="h-2.5 w-full bg-teal-deep rounded-full overflow-hidden flex gap-0.5 p-0.5 border border-card-border">
+            <div class="bg-green-accent h-full rounded-l-full transition-all" style="width: 58%;" title="Deep Focus (58%)"></div>
+            <div class="bg-teal-primary h-full transition-all" style="width: 20%;" title="Habits &amp; Routine (20%)"></div>
+            <div class="bg-sage-soft/60 h-full rounded-r-full transition-all" style="width: 22%;" title="Remaining Scope (22%)"></div>
+          </div>
+          <div class="flex justify-between items-center text-[11px] text-text-muted font-medium pt-0.5">
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-green-accent"></span> Focus 58%</span>
+            <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-teal-primary"></span> Habits 20%</span>
+            <span>Target: 80%+</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. KEY METRICS GRID (2x3) -->
+      <section class="space-y-2">
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-xs font-semibold text-text-secondary uppercase tracking-wider">Operational Metrics</h3>
+          <span class="text-[11px] text-text-muted">Updated real-time</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <!-- Metric 1 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">Tasks Completed</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-text-primary">18</span>
+              <span class="text-[11px] font-semibold text-green-accent">+12%</span>
+            </div>
+          </div>
+          <!-- Metric 2 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">Completion Rate</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-text-primary">82%</span>
+              <span class="text-[11px] font-semibold text-green-accent">+4%</span>
+            </div>
+          </div>
+          <!-- Metric 3 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">Completed On Time</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-text-primary">14</span>
+              <span class="text-[11px] text-sage-soft font-medium">78% total</span>
+            </div>
+          </div>
+          <!-- Metric 4 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">Completed Late</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-text-primary">4</span>
+              <span class="text-[11px] text-text-muted font-medium">22% rate</span>
+            </div>
+          </div>
+          <!-- Metric 5 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">Overdue Tasks</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-status-overdue">2</span>
+              <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-status-overdue/15 text-status-overdue border border-status-overdue/25">Needs act</span>
+            </div>
+          </div>
+          <!-- Metric 6 -->
+          <div class="p-3 bg-card-surface border border-card-border rounded-xl">
+            <div class="text-[11px] text-text-muted">High Priority Done</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-2xl font-bold text-text-primary">7</span>
+              <span class="text-[11px] text-sage-soft font-semibold">of 9</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. TASK PERFORMANCE (Donut Chart & Distribution) -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-text-primary">Task Performance</h3>
+          <span class="text-xs text-text-muted">24 Total Logged</span>
+        </div>
+        <div class="flex items-center gap-4 pt-1">
+          <!-- Donut SVG -->
+          <div class="relative w-20 h-20 shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
+              <circle cx="18" cy="18" fill="transparent" r="14" stroke="#062F33" stroke-width="4"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="14" stroke="#2E8767" stroke-dasharray="66 88" stroke-dashoffset="0" stroke-linecap="round" stroke-width="4"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="14" stroke="#135C59" stroke-dasharray="14.7 88" stroke-dashoffset="-67" stroke-linecap="round" stroke-width="4"></circle>
+              <circle cx="18" cy="18" fill="transparent" r="14" stroke="#B87568" stroke-dasharray="7.3 88" stroke-dashoffset="-82.7" stroke-linecap="round" stroke-width="4"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+              <span class="text-xs font-bold text-text-primary">75%</span>
+              <span class="text-[8px] text-text-muted uppercase tracking-wider">Done</span>
+            </div>
+          </div>
+          <!-- Performance Breakdown Text -->
+          <div class="flex-1 space-y-2">
+            <div class="text-xs font-medium text-text-primary">
+              <span class="text-green-accent font-semibold">18 completed</span> • 4 remaining • <span class="text-status-overdue font-semibold">2 overdue</span>
+            </div>
+            <div class="p-2 rounded-lg bg-device-base border border-card-border/70 flex justify-between items-center text-xs">
+              <span class="text-text-secondary">On-Time Accuracy:</span>
+              <span class="font-semibold text-text-primary">78%</span>
+            </div>
+            <div class="flex justify-between items-center text-[11px] text-text-muted px-0.5">
+              <span>Standard delivery: 78%</span>
+              <span class="text-status-overdue">Late resolution: 22%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PRODUCTIVITY TREND (7-Day Bar Chart) -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-text-primary">Productivity Trend</h3>
+            <p class="text-[11px] text-text-muted">7-day execution tempo</p>
+          </div>
+          <span class="text-xs font-semibold text-sage-soft bg-teal-deep px-2 py-0.5 rounded-full border border-card-border">Avg: 81%</span>
+        </div>
+        
+        <!-- Clean Bar Chart -->
+        <div class="pt-3 pb-1">
+          <div class="h-28 flex items-end justify-between gap-2 px-1 border-b border-card-border">
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-text-muted">65</span>
+              <div class="w-full bg-teal-primary/40 rounded-t-sm h-[65%] group-hover:bg-teal-primary transition-colors"></div>
+              <span class="text-[10px] text-text-muted mt-1">M</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-text-muted">72</span>
+              <div class="w-full bg-teal-primary/60 rounded-t-sm h-[72%] group-hover:bg-teal-primary transition-colors"></div>
+              <span class="text-[10px] text-text-muted mt-1">T</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-text-muted">70</span>
+              <div class="w-full bg-teal-primary/50 rounded-t-sm h-[70%] group-hover:bg-teal-primary transition-colors"></div>
+              <span class="text-[10px] text-text-muted mt-1">W</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-text-muted">84</span>
+              <div class="w-full bg-teal-primary rounded-t-sm h-[84%] group-hover:bg-green-accent transition-colors"></div>
+              <span class="text-[10px] text-text-muted mt-1">T</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-sage-soft font-semibold">92</span>
+              <div class="w-full bg-green-accent rounded-t-sm h-[92%] shadow-glow-pill"></div>
+              <span class="text-[10px] text-sage-soft font-bold mt-1">F</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-text-muted">88</span>
+              <div class="w-full bg-teal-primary rounded-t-sm h-[88%] group-hover:bg-green-accent transition-colors"></div>
+              <span class="text-[10px] text-text-muted mt-1">S</span>
+            </div>
+            <div class="flex-1 flex flex-col items-center gap-1.5 group">
+              <span class="text-[10px] text-sage-soft font-semibold">94</span>
+              <div class="w-full bg-green-accent rounded-t-sm h-[94%] shadow-glow-pill"></div>
+              <span class="text-[10px] text-sage-soft font-bold mt-1">S</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-xs text-sage-soft/90 bg-teal-deep/50 p-2.5 rounded-xl border border-card-border flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px] text-green-accent shrink-0">insights</span>
+          <span>Your completion rate improved toward the end of the week.</span>
+        </p>
+      </section>
+
+      <!-- 6. PRIORITY PERFORMANCE -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-text-primary">Priority Performance</h3>
+          <span class="text-xs text-text-muted">Distribution &amp; Yield</span>
+        </div>
+        <div class="space-y-3 pt-1">
+          <!-- High Priority -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-text-primary font-medium flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-status-overdue"></span>
+                High Priority
+              </span>
+              <span class="text-text-secondary font-semibold">7 / 9 <span class="text-text-muted font-normal">(78%)</span></span>
+            </div>
+            <div class="h-2 w-full bg-teal-deep rounded-full overflow-hidden">
+              <div class="bg-teal-primary h-full rounded-full transition-all" style="width: 78%;"></div>
+            </div>
+          </div>
+          <!-- Medium Priority -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-text-primary font-medium flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-sage-soft"></span>
+                Medium Priority
+              </span>
+              <span class="text-text-secondary font-semibold">8 / 10 <span class="text-text-muted font-normal">(80%)</span></span>
+            </div>
+            <div class="h-2 w-full bg-teal-deep rounded-full overflow-hidden">
+              <div class="bg-green-accent h-full rounded-full transition-all" style="width: 80%;"></div>
+            </div>
+          </div>
+          <!-- Low Priority -->
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <span class="text-text-primary font-medium flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-status-disabled"></span>
+                Low Priority
+              </span>
+              <span class="text-text-secondary font-semibold">3 / 5 <span class="text-text-muted font-normal">(60%)</span></span>
+            </div>
+            <div class="h-2 w-full bg-teal-deep rounded-full overflow-hidden">
+              <div class="bg-teal-primary/60 h-full rounded-full transition-all" style="width: 60%;"></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-[11px] text-text-muted pt-1">
+          High-impact items receive 60% of total calendar bandwidth, yielding steady progress.
+        </p>
+      </section>
+
+      <!-- 7. DEADLINE & LATENESS ANALYSIS -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <h3 class="text-sm font-bold text-text-primary">Deadline &amp; Lateness</h3>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted block">On-time Completion</span>
+            <span class="text-lg font-bold text-green-accent">78%</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted block">Late Completion</span>
+            <span class="text-lg font-bold text-text-secondary">22%</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted block">Average Lateness</span>
+            <span class="text-lg font-bold text-sage-soft">1.6 days</span>
+          </div>
+          <div class="p-2.5 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted block">Overdue Tasks</span>
+            <span class="text-lg font-bold text-status-overdue">2</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-status-overdue/10 border border-status-overdue/20 flex gap-2.5 items-start">
+          <span class="material-symbols-outlined text-status-overdue text-[18px] shrink-0 mt-0.5">warning</span>
+          <p class="text-xs text-text-primary leading-relaxed">
+            You complete most tasks on time, but high-priority tasks are more likely to be completed late.
+          </p>
+        </div>
+      </section>
+
+      <!-- 8. HABIT CONSISTENCY -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-text-primary">Habit Consistency</h3>
+          <span class="text-xs font-semibold text-green-accent">86% Overall</span>
+        </div>
+        
+        <!-- Summary metrics -->
+        <div class="flex items-center justify-between text-xs py-2 px-3 rounded-xl bg-device-base border border-card-border">
+          <div>
+            <span class="text-text-muted block text-[10px]">Today's Ratio</span>
+            <span class="font-bold text-text-primary">5 / 6 Completed</span>
+          </div>
+          <div class="h-6 w-px bg-card-border"></div>
+          <div>
+            <span class="text-text-muted block text-[10px]">Active Best Streak</span>
+            <span class="font-bold text-sage-soft">12 Days</span>
+          </div>
+        </div>
+
+        <!-- Habit Highlight Cards -->
+        <div class="space-y-2 pt-1">
+          <!-- Strongest -->
+          <div class="p-2.5 rounded-xl bg-teal-deep/30 border border-card-border flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-green-accent/20 border border-green-accent/40 flex items-center justify-center text-green-accent">
+                <span class="material-symbols-outlined text-[16px]">fitness_center</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-green-accent font-semibold uppercase tracking-wider block">Strongest</span>
+                <span class="text-xs font-semibold text-text-primary">Workout</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-green-accent">12 day streak</span>
+              <span class="text-[10px] text-text-muted block">Unbroken</span>
+            </div>
+          </div>
+
+          <!-- Needs Attention -->
+          <div class="p-2.5 rounded-xl bg-teal-deep/30 border border-card-border flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-lg bg-status-overdue/20 border border-status-overdue/40 flex items-center justify-center text-status-overdue">
+                <span class="material-symbols-outlined text-[16px]">music_note</span>
+              </div>
+              <div>
+                <span class="text-[10px] text-status-overdue font-semibold uppercase tracking-wider block">Needs Attention</span>
+                <span class="text-xs font-semibold text-text-primary">Practice Flute</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-bold text-status-overdue">4 day streak</span>
+              <span class="text-[10px] text-text-muted block">At risk</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. HABIT TREND (4-Week Stepped Progress) -->
+      <section class="p-4 bg-card-surface border border-card-border rounded-2xl shadow-ambient-card space-y-3">
+        <h3 class="text-sm font-bold text-text-primary">Habit Trend</h3>
+        <div class="grid grid-cols-4 gap-2 pt-1">
+          <div class="flex flex-col items-center gap-1 p-2 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted">W1</span>
+            <span class="text-xs font-bold text-text-secondary">72%</span>
+            <div class="w-full bg-teal-deep h-1.5 rounded-full overflow-hidden mt-1">
+              <div class="bg-teal-primary h-full" style="width: 72%;"></div>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-2 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted">W2</span>
+            <span class="text-xs font-bold text-text-secondary">81%</span>
+            <div class="w-full bg-teal-deep h-1.5 rounded-full overflow-hidden mt-1">
+              <div class="bg-teal-primary h-full" style="width: 81%;"></div>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-2 rounded-xl bg-device-base border border-card-border">
+            <span class="text-[10px] text-text-muted">W3</span>
+            <span class="text-xs font-bold text-text-secondary">86%</span>
+            <div class="w-full bg-teal-deep h-1.5 rounded-full overflow-hidden mt-1">
+              <div class="bg-teal-primary h-full" style="width: 86%;"></div>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-2 rounded-xl bg-device-base border border-card-border ring-1 ring-green-accent/30">
+            <span class="text-[10px] text-sage-soft font-semibold">W4</span>
+            <span class="text-xs font-bold text-green-accent">89%</span>
+            <div class="w-full bg-teal-deep h-1.5 rounded-full overflow-hidden mt-1">
+              <div class="bg-green-accent h-full shadow-glow-pill" style="width: 89%;"></div>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-text-secondary bg-device-base p-2.5 rounded-xl border border-card-border">
+          Your habit consistency has improved over the last 4 weeks.
+        </p>
+      </section>
+
+      <!-- 10. FOCUS NEXT (High Impact Action Card) -->
+      <section class="space-y-2">
+        <h3 class="text-xs font-semibold text-text-secondary uppercase tracking-wider px-0.5">Focus Next</h3>
+        <div class="p-4 rounded-2xl bg-gradient-to-br from-card-surface via-card-surface to-teal-deep border border-card-border relative overflow-hidden shadow-ambient-card space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-status-overdue/15 text-status-overdue border border-status-overdue/30">
+                <span class="w-1 h-1 rounded-full bg-status-overdue"></span>
+                High Priority • Due Tomorrow
+              </span>
+              <h4 class="text-base font-bold text-text-primary tracking-tight pt-1">Focus on DBMS Assignment</h4>
+            </div>
+            <div class="w-8 h-8 rounded-xl bg-teal-primary/30 border border-teal-primary/40 flex items-center justify-center text-sage-soft shrink-0">
+              <span class="material-symbols-outlined text-[18px]">bolt</span>
+            </div>
+          </div>
+          <p class="text-xs text-text-secondary leading-relaxed">
+            Similar high-priority tasks are frequently completed late. Starting this now protects your on-time score.
+          </p>
+          <button class="w-full py-2.5 px-4 rounded-xl bg-teal-primary hover:bg-teal-hover border border-sage-soft/30 text-text-primary text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 shadow-sm" type="button">
+            <span>View Task</span>
+            <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 11. AI COACH -->
+      <section class="space-y-2">
+        <h3 class="text-xs font-semibold text-text-secondary uppercase tracking-wider px-0.5">AI Coach</h3>
+        <div class="p-4 rounded-2xl bg-card-surface border border-card-border space-y-3">
+          <div class="flex items-center gap-2 text-sage-soft text-xs font-semibold">
+            <span class="material-symbols-outlined text-[18px] text-teal-primary">psychology</span>
+            <span>Productivity Analyst</span>
+          </div>
+          <p class="text-xs text-text-secondary leading-relaxed">
+            You completed most of your low-priority tasks this week while 2 high-priority tasks remain. Try completing your highest-impact task before starting new low-priority work.
+          </p>
+          <div class="pt-1 flex items-center justify-between border-t border-card-border/60">
+            <button class="text-xs font-semibold text-sage-soft hover:text-text-primary transition-colors flex items-center gap-1" type="button">
+              <span>View Analysis</span>
+              <span class="material-symbols-outlined text-[14px]">east</span>
+            </button>
+            <span class="text-[10px] text-text-muted">Trained on 7-day pattern</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 12. BOTTOM NAVIGATION (Matches Tasks & Habits Screens with 3D Frosted Pill) -->
+    <nav class="absolute bottom-0 left-0 right-0 p-4 pointer-events-none z-30">
+      <div class="pointer-events-auto max-w-[360px] mx-auto h-16 bg-[#0E1517]/90 backdrop-blur-xl border border-[#203638] rounded-full shadow-glass-nav flex items-center justify-around px-3">
+        <!-- Tab 1: Tasks -->
+        <a class="flex flex-col items-center justify-center gap-0.5 px-4 py-1 rounded-full text-text-muted hover:text-text-secondary transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[20px] group-hover:scale-105 transition-transform">check_circle</span>
+          <span class="text-[10px] font-medium tracking-tight">Tasks</span>
+        </a>
+        <!-- Tab 2: Habits -->
+        <a class="flex flex-col items-center justify-center gap-0.5 px-4 py-1 rounded-full text-text-muted hover:text-text-secondary transition-colors group" href="#">
+          <span class="material-symbols-outlined text-[20px] group-hover:scale-105 transition-transform">repeat</span>
+          <span class="text-[10px] font-medium tracking-tight">Habits</span>
+        </a>
+        <!-- Tab 3: Analytics (ACTIVE - Frosted capsule with luminous bead) -->
+        <a class="relative flex flex-col items-center justify-center gap-0.5 px-5 py-1.5 rounded-full bg-teal-primary/40 border border-teal-primary/50 text-text-primary shadow-sm" href="#">
+          <span class="material-symbols-outlined text-[20px] text-sage-soft" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+          <span class="text-[10px] font-bold text-text-primary tracking-tight">Analytics</span>
+          <!-- Luminous indicator bead -->
+          <span class="absolute -top-1 w-1.5 h-1.5 rounded-full bg-green-accent shadow-[0_0_8px_#2E8767]"></span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Mobile Home Indicator -->
+    <div class="h-4 pb-2 w-full flex justify-center items-center pointer-events-none shrink-0 z-30">
+      <div class="w-32 h-1 bg-white/20 rounded-full"></div>
+    </div>
+
+  </div>
+</body>
+</html>
