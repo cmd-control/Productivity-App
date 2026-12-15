@@ -20,6 +20,7 @@ interface TasksScreenProps {
   tasks?: Task[];
   onTasksChange?: React.Dispatch<React.SetStateAction<Task[]>>;
   onOpenAnalytics?: () => void;
+  onOpenSettings?: () => void;
   onModalStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
@@ -29,6 +30,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
   tasks: controlledTasks,
   onTasksChange,
   onOpenAnalytics,
+  onOpenSettings,
   onModalStateChange,
   isAddRequested,
   onAddHandled
@@ -160,6 +162,7 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
           onToggleFilterMenu={() => setActiveFilter('all')}
           isFilterActive={activeFilter !== 'all'}
           onOpenAnalytics={onOpenAnalytics}
+          onOpenSettings={onOpenSettings}
         />
 
         {/* Quick Insights Swipeable Cards */}

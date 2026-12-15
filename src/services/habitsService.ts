@@ -1,6 +1,13 @@
 import { supabase } from '../lib/supabase';
 import { DayOfWeek, Habit, HabitFrequency, TodayHabitStatus } from '../types/habits';
 import { getLocalDateString } from '../utils/taskDates';
+import { clampText, INPUT_LIMITS } from '../utils/validation';
+
+function logDevWarn(context: string, detail: unknown): void {
+  if (import.meta.env.DEV) {
+    console.warn(context, detail);
+  }
+}
 
 interface HabitRow {
   id: string;
@@ -79,7 +86,7 @@ export async function fetchHabits(): Promise<Habit[] | null> {
     ]);
 
     if (habitsRes.error) {
-      console.warn('[habitsService] fetchHabits error:', habitsRes.error.message);
+      logDevWarn('[habitsService] fetchHabits error:', habitsRes.error.message);
       return null;
     }
 
@@ -96,7 +103,7 @@ export async function fetchHabits(): Promise<Habit[] | null> {
       mapRowToHabit(row, logsByHabit.get(row.id) ?? [])
     );
   } catch (err) {
-    console.warn('[habitsService] fetchHabits exception:', err);
+    logDevWarn('[habitsService] fetchHabits exception:', err);
     return null;
   }
 }
@@ -108,9 +115,11 @@ export async function createHabit(habit: Habit, userId: string): Promise<Habit |
       .from('habits')
       .insert({
         user_id: userId,
-        name: habit.name.trim() || 'Untitled Habit',
-        description: habit.description?.trim() ? habit.description.trim() : null,
-        category: habit.category || 'Mindfulness',
+        name: clampText(habit.name, INPUT_LIMITS.habitName) || 'Untitled Habit',
+        description: habit.description?.trim()
+          ? clampText(habit.description, INPUT_LIMITS.habitDescription)
+          : null,
+        category: clampText(habit.category || 'Mindfulness', INPUT_LIMITS.category) || 'Mindfulness',
         frequency: normalizedFrequency,
         start_date: habit.startDate || getLocalDateString(),
         current_streak: Math.max(0, habit.streak ?? 0),
@@ -121,7 +130,7 @@ export async function createHabit(habit: Habit, userId: string): Promise<Habit |
       .single();
 
     if (error) {
-      console.warn('[habitsService] createHabit error:', error.message);
+      logDevWarn('[habitsService] createHabit error:', error.message);
       return null;
     }
 
@@ -131,7 +140,7 @@ export async function createHabit(habit: Habit, userId: string): Promise<Habit |
     }
     return created;
   } catch (err) {
-    console.warn('[habitsService] createHabit exception:', err);
+    logDevWarn('[habitsService] createHabit exception:', err);
     return null;
   }
 }
@@ -142,9 +151,11 @@ export async function updateHabit(habit: Habit, userId: string): Promise<void> {
     const { error } = await supabase
       .from('habits')
       .update({
-        name: habit.name.trim() || 'Untitled Habit',
-        description: habit.description?.trim() ? habit.description.trim() : null,
-        category: habit.category || 'Mindfulness',
+        name: clampText(habit.name, INPUT_LIMITS.habitName) || 'Untitled Habit',
+        description: habit.description?.trim()
+          ? clampText(habit.description, INPUT_LIMITS.habitDescription)
+          : null,
+        category: clampText(habit.category || 'Mindfulness', INPUT_LIMITS.category) || 'Mindfulness',
         frequency: normalizedFrequency,
         start_date: habit.startDate || getLocalDateString(),
         current_streak: Math.max(0, habit.streak ?? 0),
@@ -155,10 +166,10 @@ export async function updateHabit(habit: Habit, userId: string): Promise<void> {
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[habitsService] updateHabit error:', error.message);
+      logDevWarn('[habitsService] updateHabit error:', error.message);
     }
   } catch (err) {
-    console.warn('[habitsService] updateHabit exception:', err);
+    logDevWarn('[habitsService] updateHabit exception:', err);
   }
 }
 
@@ -209,7 +220,7 @@ export async function setHabitCompletion(
       .eq('id', habit.id)
       .eq('user_id', userId);
   } catch (err) {
-    console.warn('[habitsService] setHabitCompletion exception:', err);
+    logDevWarn('[habitsService] setHabitCompletion exception:', err);
   }
 }
 
@@ -222,9 +233,9 @@ export async function deleteHabit(id: string, userId: string): Promise<void> {
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[habitsService] deleteHabit error:', error.message);
+      logDevWarn('[habitsService] deleteHabit error:', error.message);
     }
   } catch (err) {
-    console.warn('[habitsService] deleteHabit exception:', err);
+    logDevWarn('[habitsService] deleteHabit exception:', err);
   }
 }

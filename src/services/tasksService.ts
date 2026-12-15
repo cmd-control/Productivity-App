@@ -1,6 +1,13 @@
 import { supabase } from '../lib/supabase';
 import { PriorityLevel, Task } from '../types/tasks';
 import { deriveTaskDisplayDates, getLocalDateString } from '../utils/taskDates';
+import { clampText, INPUT_LIMITS } from '../utils/validation';
+
+function logDevWarn(context: string, detail: unknown): void {
+  if (import.meta.env.DEV) {
+    console.warn(context, detail);
+  }
+}
 
 interface TaskRow {
   id: string;
@@ -48,10 +55,12 @@ function normalizeTaskPayload(task: Task, userId: string) {
 
   return {
     user_id: userId,
-    title: task.title.trim() || 'Untitled Task',
-    description: task.description?.trim() ? task.description.trim() : null,
+    title: clampText(task.title, INPUT_LIMITS.taskTitle) || 'Untitled Task',
+    description: task.description?.trim()
+      ? clampText(task.description, INPUT_LIMITS.taskDescription)
+      : null,
     priority: task.priority,
-    category: task.category || 'Projects',
+    category: clampText(task.category || 'Projects', INPUT_LIMITS.category) || 'Projects',
     start_date: startDate,
     due_date: dueDate,
     is_completed: isCompleted,
@@ -67,13 +76,13 @@ export async function fetchTasks(): Promise<Task[] | null> {
       .order('created_at', { ascending: false });
 
     if (error) {
-      console.warn('[tasksService] fetchTasks error:', error.message);
+      logDevWarn('[tasksService] fetchTasks error:', error.message);
       return null;
     }
 
     return (data as TaskRow[]).map(mapRowToTask);
   } catch (err) {
-    console.warn('[tasksService] fetchTasks exception:', err);
+    logDevWarn('[tasksService] fetchTasks exception:', err);
     return null;
   }
 }
@@ -88,13 +97,13 @@ export async function createTask(task: Task, userId: string): Promise<Task | nul
       .single();
 
     if (error) {
-      console.warn('[tasksService] createTask error:', error.message);
+      logDevWarn('[tasksService] createTask error:', error.message);
       return null;
     }
 
     return mapRowToTask(data as TaskRow);
   } catch (err) {
-    console.warn('[tasksService] createTask exception:', err);
+    logDevWarn('[tasksService] createTask exception:', err);
     return null;
   }
 }
@@ -118,10 +127,10 @@ export async function updateTask(task: Task, userId: string): Promise<void> {
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[tasksService] updateTask error:', error.message);
+      logDevWarn('[tasksService] updateTask error:', error.message);
     }
   } catch (err) {
-    console.warn('[tasksService] updateTask exception:', err);
+    logDevWarn('[tasksService] updateTask exception:', err);
   }
 }
 
@@ -134,9 +143,9 @@ export async function deleteTask(id: string, userId: string): Promise<void> {
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[tasksService] deleteTask error:', error.message);
+      logDevWarn('[tasksService] deleteTask error:', error.message);
     }
   } catch (err) {
-    console.warn('[tasksService] deleteTask exception:', err);
+    logDevWarn('[tasksService] deleteTask exception:', err);
   }
 }

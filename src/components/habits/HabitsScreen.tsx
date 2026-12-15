@@ -15,6 +15,7 @@ interface HabitsScreenProps {
   habits?: Habit[];
   onHabitsChange?: React.Dispatch<React.SetStateAction<Habit[]>>;
   onOpenAnalytics?: () => void;
+  onOpenSettings?: () => void;
   onModalStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
@@ -24,6 +25,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
   habits: controlledHabits,
   onHabitsChange,
   onOpenAnalytics,
+  onOpenSettings,
   onModalStateChange,
   isAddRequested,
   onAddHandled
@@ -194,6 +196,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
           }}
           isFilterActive={activeFilter !== 'all'}
           onOpenAnalytics={onOpenAnalytics}
+          onOpenSettings={onOpenSettings}
         />
 
         {/* Swipeable Quick Insights Carousel */}

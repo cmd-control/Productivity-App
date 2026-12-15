@@ -25,13 +25,19 @@ export interface AuthScreenProps {
    * Optional additional CSS class for custom container integration.
    */
   className?: string;
+
+  /**
+   * True while the unlock transition animation is playing.
+   */
+  isUnlocking?: boolean;
 }
 
 export const AuthScreen: React.FC<AuthScreenProps> = ({
   onSubmitPin,
   errorMessage = null,
   onClearError,
-  className = ''
+  className = '',
+  isUnlocking = false
 }) => {
   const [digits, setDigits] = useState<string[]>(Array(PIN_LENGTH).fill(''));
   const [localError, setLocalError] = useState<string | null>(null);
@@ -167,13 +173,16 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
   };
 
   return (
-    <div className={`auth-screen-container ${className}`.trim()}>
+    <div
+      className={`auth-screen-container ${
+        isUnlocking ? 'auth-screen-container--unlocking' : ''
+      } ${className}`.trim()}
+    >
       <div className="auth-ambient-glow" aria-hidden="true" />
 
       <main className="auth-main-content">
         {/* Brand Wordmark */}
         <div className="auth-brand-wordmark" aria-label="Kaizen">
-          <span className="auth-brand-dot" aria-hidden="true" />
           <span className="auth-brand-name">Kaizen</span>
         </div>
 
@@ -246,7 +255,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             {/* Primary Orange Submit Button */}
             <button
               type="submit"
-              disabled={!isComplete}
+              disabled={!isComplete || isUnlocking}
               className="auth-submit-btn"
             >
               <span>Unlock</span>

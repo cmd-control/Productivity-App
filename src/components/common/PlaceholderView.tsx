@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckSquare, Flame, FileText, BarChart3, Layers, Sparkles } from 'lucide-react';
+import { CheckSquare, Flame, FileText, BarChart3, Settings, Layers, Sparkles } from 'lucide-react';
 import { NavTab } from '../../types/navigation';
 import './PlaceholderView.css';
 
@@ -46,6 +46,14 @@ const TAB_DETAILS: Record<NavTab, {
     accentColor: 'emerald',
     tags: ['Weekly Trends', 'Habit Heatmaps', 'Completion Velocity', 'Focus Stats'],
     description: 'Private, on-device data analytics generated directly from your local logs.'
+  },
+  settings: {
+    title: 'Settings',
+    tagline: 'Workspace & preferences',
+    icon: Settings,
+    accentColor: 'amber',
+    tags: ['Profile', 'Workspace', 'Planning', 'Appearance'],
+    description: 'Manage your account, workspace, and application preferences.'
   }
 };
 

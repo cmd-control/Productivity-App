@@ -1,18 +1,18 @@
 import React from 'react';
-import { SlidersHorizontal, BarChart3 } from 'lucide-react';
+import { BarChart3, Settings } from 'lucide-react';
 import './HabitsHeader.css';
 
 interface HabitsHeaderProps {
   onToggleFilterMenu?: () => void;
   isFilterActive?: boolean;
   onOpenAnalytics?: () => void;
+  onOpenSettings?: () => void;
   isScrolled?: boolean;
 }
 
 export const HabitsHeader: React.FC<HabitsHeaderProps> = ({
-  onToggleFilterMenu,
-  isFilterActive = false,
   onOpenAnalytics,
+  onOpenSettings,
   isScrolled = false
 }) => {
   return (
@@ -34,16 +34,17 @@ export const HabitsHeader: React.FC<HabitsHeaderProps> = ({
               <BarChart3 size={18} />
             </button>
           )}
-          <button
-            type="button"
-            className={`habits-filter-btn ${isFilterActive ? 'active' : ''}`}
-            onClick={onToggleFilterMenu}
-            aria-label="Filter & Settings"
-            title="Filter & Settings"
-          >
-            <SlidersHorizontal size={18} />
-            {isFilterActive && <span className="filter-active-dot" />}
-          </button>
+          {onOpenSettings && (
+            <button
+              type="button"
+              className="habits-analytics-btn"
+              onClick={onOpenSettings}
+              aria-label="Settings"
+              title="Settings"
+            >
+              <Settings size={18} />
+            </button>
+          )}
         </div>
       </div>
     </header>

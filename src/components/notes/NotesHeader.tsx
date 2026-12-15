@@ -1,18 +1,18 @@
 import React from 'react';
-import { SlidersHorizontal, BarChart3 } from 'lucide-react';
+import { BarChart3, Settings } from 'lucide-react';
 import './NotesHeader.css';
 
 interface NotesHeaderProps {
   onToggleSearch?: () => void;
   isSearchActive?: boolean;
   onOpenAnalytics?: () => void;
+  onOpenSettings?: () => void;
   isScrolled?: boolean;
 }
 
 export const NotesHeader: React.FC<NotesHeaderProps> = ({
-  onToggleSearch,
-  isSearchActive = false,
   onOpenAnalytics,
+  onOpenSettings,
   isScrolled = false
 }) => {
   return (
@@ -34,16 +34,17 @@ export const NotesHeader: React.FC<NotesHeaderProps> = ({
               <BarChart3 size={18} />
             </button>
           )}
-          <button
-            type="button"
-            className={`notes-filter-btn ${isSearchActive ? 'active' : ''}`}
-            onClick={onToggleSearch}
-            aria-label="Search & Filter"
-            title="Search & Filter"
-          >
-            <SlidersHorizontal size={18} />
-            {isSearchActive && <span className="notes-filter-active-dot" />}
-          </button>
+          {onOpenSettings && (
+            <button
+              type="button"
+              className="notes-analytics-btn"
+              onClick={onOpenSettings}
+              aria-label="Settings"
+              title="Settings"
+            >
+              <Settings size={18} />
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -6,14 +6,21 @@ import { TasksScreen } from './components/tasks/TasksScreen';
 import { HabitsScreen } from './components/habits/HabitsScreen';
 import { NotesScreen } from './components/notes/NotesScreen';
 import { AnalyticsScreen } from './components/analytics/AnalyticsScreen';
+import { SettingsScreen } from './components/settings/SettingsScreen';
 import { Task } from './types/tasks';
 import { Habit } from './types/habits';
 import { Note } from './types/notes';
 import { NavTab } from './types/navigation';
+import { AppSettings } from './types/settings';
+import {
+  applyAppearanceSettings,
+  loadSettings,
+  resetSettings,
+  saveSettings,
+} from './services/settingsService';
 import {
   ensureSupabaseSession,
-  getStoredAuthState,
-  setStoredAuthState,
+  getPinLockoutRemainingSeconds,
   verifyAppPin,
 } from './services/authService';
 import { storageFallback } from './services/storageFallback';
@@ -26,8 +33,10 @@ import {
 import * as notesService from './services/notesService';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('habits');
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(getStoredAuthState);
+  const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
+  const [activeTab, setActiveTab] = useState<NavTab>(() => settings.workspace.defaultView);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isUnlocking, setIsUnlocking] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -44,6 +53,11 @@ export function App() {
   tasksRef.current = tasks;
   habitsRef.current = habits;
   notesRef.current = notes;
+
+  useEffect(() => {
+    applyAppearanceSettings(settings);
+    saveSettings(settings);
+  }, [settings]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -71,15 +85,29 @@ export function App() {
   }, [isAuthenticated]);
 
   const handleVerifyPin = async (pin: string): Promise<boolean> => {
+    const lockoutSeconds = getPinLockoutRemainingSeconds();
+    if (lockoutSeconds > 0) {
+      setAuthError(`Too many failed attempts. Try again in ${lockoutSeconds}s.`);
+      return false;
+    }
+
     const isValid = await verifyAppPin(pin);
     if (isValid) {
       setAuthError(null);
-      setStoredAuthState(true);
-      setIsAuthenticated(true);
+      setIsUnlocking(true);
+      window.setTimeout(() => {
+        setIsAuthenticated(true);
+        setIsUnlocking(false);
+      }, 220);
       return true;
     }
 
-    setAuthError('Incorrect PIN. Please try again.');
+    const nextLockout = getPinLockoutRemainingSeconds();
+    if (nextLockout > 0) {
+      setAuthError(`Too many failed attempts. Try again in ${nextLockout}s.`);
+    } else {
+      setAuthError('Incorrect PIN. Please try again.');
+    }
     return false;
   };
 
@@ -127,6 +155,30 @@ export function App() {
 
   const handleOpenAnalytics = () => {
     setActiveTab('analytics');
+  };
+
+  const handleOpenSettings = () => {
+    setIsModalOpen(false);
+    setIsAddRequested(false);
+    setActiveTab('settings');
+  };
+
+  const handleUpdateSettings = (updater: (prev: AppSettings) => AppSettings) => {
+    setSettings((prev) => updater(prev));
+  };
+
+  const handleResetSettings = () => {
+    const defaults = resetSettings();
+    setSettings(defaults);
+  };
+
+  const handleClearCompletedTasks = () => {
+    handleTasksChange((prev) => prev.filter((t) => !t.isCompleted));
+  };
+
+  const handleLockApp = () => {
+    setIsAuthenticated(false);
+    setAuthError(null);
   };
 
   const handleTabChange = (tab: NavTab) => {
@@ -219,9 +271,10 @@ export function App() {
           onSubmitPin={handleVerifyPin}
           errorMessage={authError}
           onClearError={() => setAuthError(null)}
+          isUnlocking={isUnlocking}
         />
       ) : (
-        <>
+        <div className="app-unlock-enter">
           <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
             <div key={activeTab} className="tab-shuttle-bounce">
               {activeTab === 'tasks' && (
@@ -229,6 +282,7 @@ export function App() {
                   tasks={tasks}
                   onTasksChange={handleTasksChange}
                   onOpenAnalytics={handleOpenAnalytics}
+                  onOpenSettings={handleOpenSettings}
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
@@ -239,6 +293,7 @@ export function App() {
                   habits={habits}
                   onHabitsChange={handleHabitsChange}
                   onOpenAnalytics={handleOpenAnalytics}
+                  onOpenSettings={handleOpenSettings}
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
@@ -252,6 +307,7 @@ export function App() {
                   onDeleteNote={handleDeleteNote}
                   onTogglePinNote={handleTogglePinNote}
                   onOpenAnalytics={handleOpenAnalytics}
+                  onOpenSettings={handleOpenSettings}
                   onEditorStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
@@ -264,6 +320,20 @@ export function App() {
                   onNavigateTab={handleTabChange}
                 />
               )}
+              {activeTab === 'settings' && (
+                <SettingsScreen
+                  settings={settings}
+                  onUpdateSettings={handleUpdateSettings}
+                  onResetSettings={handleResetSettings}
+                  onNavigateTab={handleTabChange}
+                  onLockApp={handleLockApp}
+                  tasks={tasks}
+                  habits={habits}
+                  notes={notes}
+                  onClearCompletedTasks={handleClearCompletedTasks}
+                  userId={userId}
+                />
+              )}
             </div>
           </main>
 
@@ -274,7 +344,7 @@ export function App() {
               onAddClick={handleAddClick}
             />
           )}
-        </>
+        </div>
       )}
     </MobileContainer>
   );

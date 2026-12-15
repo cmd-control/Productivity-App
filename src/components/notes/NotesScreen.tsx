@@ -15,6 +15,7 @@ interface NotesScreenProps {
   onDeleteNote: (id: string) => void;
   onTogglePinNote?: (id: string) => void;
   onOpenAnalytics?: () => void;
+  onOpenSettings?: () => void;
   onEditorStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
@@ -27,6 +28,7 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({
   onDeleteNote,
   onTogglePinNote,
   onOpenAnalytics,
+  onOpenSettings,
   onEditorStateChange,
   isAddRequested,
   onAddHandled
@@ -113,6 +115,7 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({
           onToggleSearch={() => setIsFilterActive((prev) => !prev)}
           isSearchActive={isFilterActive}
           onOpenAnalytics={onOpenAnalytics}
+          onOpenSettings={onOpenSettings}
         />
 
         {/* Search Bar & Glassy Add Note Button */}

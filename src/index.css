@@ -98,6 +98,30 @@ input, textarea, select {
   will-change: opacity, transform;
 }
 
+/* Login -> App Unlock Zoom-In Transition */
+@keyframes appUnlockZoomIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.app-unlock-enter {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  animation: appUnlockZoomIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: opacity, transform;
+}
+
 /* Analytics dedicated header */
 .analytics-view-header {
   display: flex;

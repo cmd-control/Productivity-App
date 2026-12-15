@@ -12,11 +12,12 @@ const STORAGE_KEYS = {
   seeded: 'productivity_app_db_seeded_v1',
 } as const;
 
-function readJson<T>(key: string, fallback: T): T {
+function readJsonArray<T>(key: string, fallback: T[]): T[] {
   try {
     const raw = localStorage.getItem(key);
     if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as T[]) : fallback;
   } catch {
     return fallback;
   }
@@ -32,21 +33,21 @@ function writeJson<T>(key: string, value: T): void {
 
 export const storageFallback = {
   getTasks(): Task[] {
-    return readJson<Task[]>(STORAGE_KEYS.tasks, INITIAL_TASKS);
+    return readJsonArray<Task>(STORAGE_KEYS.tasks, INITIAL_TASKS);
   },
   saveTasks(tasks: Task[]): void {
     writeJson(STORAGE_KEYS.tasks, tasks);
   },
 
   getHabits(): Habit[] {
-    return readJson<Habit[]>(STORAGE_KEYS.habits, INITIAL_HABITS);
+    return readJsonArray<Habit>(STORAGE_KEYS.habits, INITIAL_HABITS);
   },
   saveHabits(habits: Habit[]): void {
     writeJson(STORAGE_KEYS.habits, habits);
   },
 
   getNotes(): Note[] {
-    return readJson<Note[]>(STORAGE_KEYS.notes, INITIAL_NOTES);
+    return readJsonArray<Note>(STORAGE_KEYS.notes, INITIAL_NOTES);
   },
   saveNotes(notes: Note[]): void {
     writeJson(STORAGE_KEYS.notes, notes);

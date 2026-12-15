@@ -1,4 +1,4 @@
-export type NavTab = 'tasks' | 'habits' | 'notes' | 'analytics';
+export type NavTab = 'tasks' | 'habits' | 'notes' | 'analytics' | 'settings';
 
 export interface TabConfig {
   id: NavTab;

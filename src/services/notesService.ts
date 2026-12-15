@@ -1,5 +1,12 @@
 import { supabase } from '../lib/supabase';
 import { Note } from '../types/notes';
+import { clampText, INPUT_LIMITS } from '../utils/validation';
+
+function logDevWarn(context: string, detail: unknown): void {
+  if (import.meta.env.DEV) {
+    console.warn(context, detail);
+  }
+}
 
 interface NoteRow {
   id: string;
@@ -31,13 +38,13 @@ export async function fetchNotes(): Promise<Note[] | null> {
       .order('updated_at', { ascending: false });
 
     if (error) {
-      console.warn('[notesService] fetchNotes error:', error.message);
+      logDevWarn('[notesService] fetchNotes error:', error.message);
       return null;
     }
 
     return (data as NoteRow[]).map(mapRowToNote);
   } catch (err) {
-    console.warn('[notesService] fetchNotes exception:', err);
+    logDevWarn('[notesService] fetchNotes exception:', err);
     return null;
   }
 }
@@ -51,21 +58,21 @@ export async function createNote(
       .from('notes')
       .insert({
         user_id: userId,
-        title: noteData.title,
-        content: noteData.content,
+        title: clampText(noteData.title, INPUT_LIMITS.noteTitle),
+        content: clampText(noteData.content, INPUT_LIMITS.noteContent),
         is_pinned: Boolean(noteData.isPinned),
       })
       .select('*')
       .single();
 
     if (error) {
-      console.warn('[notesService] createNote error:', error.message);
+      logDevWarn('[notesService] createNote error:', error.message);
       return null;
     }
 
     return mapRowToNote(data as NoteRow);
   } catch (err) {
-    console.warn('[notesService] createNote exception:', err);
+    logDevWarn('[notesService] createNote exception:', err);
     return null;
   }
 }
@@ -79,8 +86,8 @@ export async function updateNote(
     const { data, error } = await supabase
       .from('notes')
       .update({
-        title: noteData.title,
-        content: noteData.content,
+        title: clampText(noteData.title, INPUT_LIMITS.noteTitle),
+        content: clampText(noteData.content, INPUT_LIMITS.noteContent),
       })
       .eq('id', id)
       .eq('user_id', userId)
@@ -88,13 +95,13 @@ export async function updateNote(
       .single();
 
     if (error) {
-      console.warn('[notesService] updateNote error:', error.message);
+      logDevWarn('[notesService] updateNote error:', error.message);
       return null;
     }
 
     return mapRowToNote(data as NoteRow);
   } catch (err) {
-    console.warn('[notesService] updateNote exception:', err);
+    logDevWarn('[notesService] updateNote exception:', err);
     return null;
   }
 }
@@ -112,10 +119,10 @@ export async function togglePinNote(
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[notesService] togglePinNote error:', error.message);
+      logDevWarn('[notesService] togglePinNote error:', error.message);
     }
   } catch (err) {
-    console.warn('[notesService] togglePinNote exception:', err);
+    logDevWarn('[notesService] togglePinNote exception:', err);
   }
 }
 
@@ -128,9 +135,9 @@ export async function deleteNote(id: string, userId: string): Promise<void> {
       .eq('user_id', userId);
 
     if (error) {
-      console.warn('[notesService] deleteNote error:', error.message);
+      logDevWarn('[notesService] deleteNote error:', error.message);
     }
   } catch (err) {
-    console.warn('[notesService] deleteNote exception:', err);
+    logDevWarn('[notesService] deleteNote exception:', err);
   }
 }
