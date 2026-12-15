@@ -23,6 +23,10 @@ import {
   getPinLockoutRemainingSeconds,
   verifyAppPin,
 } from './services/authService';
+import {
+  initCapacitorApp,
+  registerAndroidBackHandler,
+} from './services/capacitorBridge';
 import { storageFallback } from './services/storageFallback';
 import {
   isUuid,
@@ -53,6 +57,24 @@ export function App() {
   tasksRef.current = tasks;
   habitsRef.current = habits;
   notesRef.current = notes;
+
+  useEffect(() => {
+    void initCapacitorApp();
+  }, []);
+
+  useEffect(() => {
+    return registerAndroidBackHandler(() => {
+      if (isModalOpen) {
+        setIsModalOpen(false);
+        return true;
+      }
+      if (isAuthenticated && (activeTab === 'analytics' || activeTab === 'settings')) {
+        setActiveTab(settings.workspace.defaultView);
+        return true;
+      }
+      return false;
+    });
+  }, [isAuthenticated, activeTab, isModalOpen, settings.workspace.defaultView]);
 
   useEffect(() => {
     applyAppearanceSettings(settings);
