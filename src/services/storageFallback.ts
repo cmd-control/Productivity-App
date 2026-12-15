@@ -6,10 +6,10 @@ import { INITIAL_HABITS } from '../components/habits/mockHabitsData';
 import { INITIAL_NOTES } from '../components/notes/mockNotesData';
 
 const STORAGE_KEYS = {
-  tasks: 'productivity_app_tasks_v1',
-  habits: 'productivity_app_habits_v1',
-  notes: 'productivity_app_notes_v1',
-  seeded: 'productivity_app_db_seeded_v1',
+  tasks: 'productivity_app_tasks_v2',
+  habits: 'productivity_app_habits_v2',
+  notes: 'productivity_app_notes_v2',
+  seeded: 'productivity_app_db_seeded_v2',
 } as const;
 
 function readJsonArray<T>(key: string, fallback: T[]): T[] {
