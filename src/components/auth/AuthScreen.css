@@ -56,24 +56,42 @@
   z-index: 1;
 }
 
-/* Brand Ember Badge */
-.auth-brand-badge {
+/* Brand Ember Wordmark */
+.auth-brand-wordmark {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: var(--rounded-xl);
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: var(--rounded-full, 9999px);
   background: linear-gradient(135deg, rgba(248, 105, 57, 0.16) 0%, rgba(248, 105, 57, 0.04) 100%);
-  border: 1px solid rgba(248, 105, 57, 0.3);
-  box-shadow: 0 4px 20px rgba(248, 105, 57, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(248, 105, 57, 0.32);
+  box-shadow: 0 4px 20px rgba(248, 105, 57, 0.15), inset 0 1px 1px rgba(255, 255, 255, 0.08);
   margin-bottom: 24px;
-  color: var(--primary);
-  transition: transform var(--transition-smooth);
+  transition: transform var(--transition-smooth), border-color var(--transition-fast);
+  user-select: none;
 }
 
-.auth-brand-badge:hover {
-  transform: scale(1.04);
+.auth-brand-wordmark:hover {
+  transform: scale(1.03);
+  border-color: rgba(248, 105, 57, 0.5);
+}
+
+.auth-brand-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+}
+
+.auth-brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-heading);
+  line-height: 1;
 }
 
 /* Header Text */

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Sparkles, Calendar, Tag, AlertCircle, FileText, Check, Edit3, Trash2 } from 'lucide-react';
+import { X, AlertCircle, Trash2 } from 'lucide-react';
 import { PriorityLevel, Task } from '../../types/tasks';
 import {
   getLocalDateString,
@@ -230,20 +230,10 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-handle-bar" />
-
         {/* Modal Header */}
         <div className="modal-header">
           <div className="modal-title-group">
-            <div className="modal-title-icon-badge">
-              {isEditMode ? <Edit3 size={16} /> : <Sparkles size={16} />}
-            </div>
-            <div>
-              <h2 className="modal-heading">{isEditMode ? 'Edit Task' : 'New Task'}</h2>
-              <p className="modal-subheading">
-                {isEditMode ? 'Update task details & schedule' : 'Personal single-user focus'}
-              </p>
-            </div>
+            <h2 className="modal-heading">{isEditMode ? 'Edit Task' : 'New Task'}</h2>
           </div>
           <div className="modal-header-actions-group">
             {isEditMode && onDeleteTask && initialTask && (
@@ -281,7 +271,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
             <div className="description-container">
               <label className="field-sublabel" htmlFor="task-desc-input">
-                <FileText size={12} className="desc-icon" />
                 <span>Description (Optional)</span>
               </label>
               <textarea
@@ -299,7 +288,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           <div className="form-section">
             <div className="section-label-row">
               <label className="field-label">
-                <Tag size={13} className="label-icon" />
                 <span>Category</span>
               </label>
               {!isAddingCustomCategory ? (
@@ -333,7 +321,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                     className={`category-pill ${selectedCategory === cat ? 'active' : ''}`}
                     onClick={() => setSelectedCategory(cat)}
                   >
-                    {selectedCategory === cat && <Check size={12} className="pill-check" />}
                     <span>{cat}</span>
                   </button>
                 ))}
@@ -354,7 +341,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           {/* 3. Priority (Low, Med, High) */}
           <div className="form-section">
             <label className="field-label">
-              <AlertCircle size={13} className="label-icon" />
               <span>Priority Level</span>
             </label>
             <div className="priority-segmented-grid">
@@ -376,7 +362,6 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           <div className="schedule-date-box">
             <div className="schedule-box-header">
               <div className="schedule-box-title-group">
-                <Calendar size={15} className="schedule-calendar-icon" />
                 <span className="schedule-box-title">Schedule & Due Date</span>
               </div>
               <span className="schedule-active-badge">
@@ -509,17 +494,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               className="create-task-btn"
               disabled={!title.trim()}
             >
-              {isEditMode ? (
-                <>
-                  <Check size={18} strokeWidth={2.5} />
-                  <span>Save Changes</span>
-                </>
-              ) : (
-                <>
-                  <Plus size={18} strokeWidth={2.5} />
-                  <span>Create Task</span>
-                </>
-              )}
+              <span>{isEditMode ? 'Save Changes' : 'Create Task'}</span>
             </button>
           </div>
         </form>

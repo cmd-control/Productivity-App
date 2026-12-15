@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Flame, Tag, Calendar, FileText, Check, AlertCircle, Edit3, Trash2 } from 'lucide-react';
+import { X, AlertCircle, Trash2 } from 'lucide-react';
 import { Habit, HabitFrequencyType, DayOfWeek } from '../../types/habits';
 import './AddHabitModal.css';
 
@@ -186,24 +186,10 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
   return (
     <div className="habit-modal-overlay" onClick={onClose}>
       <div className="habit-modal-bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="habit-modal-handle-bar" />
-
         {/* Header */}
         <div className="habit-modal-header">
           <div className="habit-modal-title-group">
-            <div className="habit-modal-title-icon-badge">
-              {isEditMode ? (
-                <Edit3 size={18} className="flame-header-icon" />
-              ) : (
-                <Flame size={18} className="flame-header-icon" />
-              )}
-            </div>
-            <div>
-              <h2 className="habit-modal-heading">{isEditMode ? 'Edit Habit' : 'New Habit'}</h2>
-              <p className="habit-modal-subheading">
-                {isEditMode ? 'Update habit details & cadence' : 'Build daily consistency & rhythm'}
-              </p>
-            </div>
+            <h2 className="habit-modal-heading">{isEditMode ? 'Edit Habit' : 'New Habit'}</h2>
           </div>
           <div className="habit-modal-header-actions-group">
             {isEditMode && onDeleteHabit && initialHabit && (
@@ -255,7 +241,6 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
             {/* 2. Description (Optional) */}
             <div className="habit-desc-container">
               <label className="habit-field-sublabel" htmlFor="habit-desc-input">
-                <FileText size={12} className="desc-icon" />
                 <span>Description (Optional)</span>
               </label>
               <textarea
@@ -273,7 +258,6 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
           <div className="habit-form-section">
             <div className="habit-section-label-row">
               <label className="habit-field-label">
-                <Tag size={13} className="label-icon" />
                 <span>Category</span>
               </label>
               {!isCreatingCategory ? (
@@ -332,7 +316,6 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
                   className={`habit-category-pill ${selectedCategory === cat ? 'active' : ''}`}
                   onClick={() => setSelectedCategory(cat)}
                 >
-                  {selectedCategory === cat && <Check size={12} className="pill-check" />}
                   <span>{cat}</span>
                 </button>
               ))}
@@ -343,7 +326,6 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
           <div className="habit-form-section">
             <div className="habit-section-label-row">
               <label className="habit-field-label">
-                <Calendar size={13} className="label-icon" />
                 <span>Frequency</span>
               </label>
               {frequencyType === 'specific_days' && daysError && (
@@ -411,7 +393,6 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
           {/* 5. Start Date (Date only, defaults to today) */}
           <div className="habit-form-section">
             <label className="habit-field-label" htmlFor="habit-start-date">
-              <Calendar size={13} className="label-icon" />
               <span>Start Date</span>
             </label>
             <div className="start-date-picker-wrapper">
@@ -438,17 +419,7 @@ export const AddHabitModal: React.FC<AddHabitModalProps> = ({
               type="submit"
               className="habit-create-btn"
             >
-              {isEditMode ? (
-                <>
-                  <Check size={18} strokeWidth={2.5} />
-                  <span>Save Changes</span>
-                </>
-              ) : (
-                <>
-                  <Plus size={18} strokeWidth={2.5} />
-                  <span>Create Habit</span>
-                </>
-              )}
+              <span>{isEditMode ? 'Save Changes' : 'Create Habit'}</span>
             </button>
           </div>
         </form>

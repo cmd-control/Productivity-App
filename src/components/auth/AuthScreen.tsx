@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Lock, ArrowRight, AlertCircle, Sparkles, Eye, EyeOff } from 'lucide-react';
+import { Lock, ArrowRight, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import './AuthScreen.css';
 
 const PIN_LENGTH = 4;
@@ -171,9 +171,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       <div className="auth-ambient-glow" aria-hidden="true" />
 
       <main className="auth-main-content">
-        {/* Brand Ember Emblem */}
-        <div className="auth-brand-badge" aria-hidden="true">
-          <Sparkles size={22} />
+        {/* Brand Wordmark */}
+        <div className="auth-brand-wordmark" aria-label="Kaizen">
+          <span className="auth-brand-dot" aria-hidden="true" />
+          <span className="auth-brand-name">Kaizen</span>
         </div>
 
         {/* Heading & Subtitle */}
