@@ -50,31 +50,59 @@ export function App() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddRequested, setIsAddRequested] = useState(false);
+  const [closeModalSignal, setCloseModalSignal] = useState(0);
 
   const tasksRef = useRef<Task[]>(tasks);
   const habitsRef = useRef<Habit[]>(habits);
   const notesRef = useRef<Note[]>(notes);
+  const activeTabRef = useRef<NavTab>(activeTab);
+  const isModalOpenRef = useRef<boolean>(isModalOpen);
+  const tabHistoryRef = useRef<NavTab[]>([]);
   tasksRef.current = tasks;
   habitsRef.current = habits;
   notesRef.current = notes;
+  activeTabRef.current = activeTab;
+  isModalOpenRef.current = isModalOpen;
 
   useEffect(() => {
     void initCapacitorApp();
   }, []);
 
+  const handleGoBack = useCallback((): boolean => {
+    if (isModalOpenRef.current) {
+      setCloseModalSignal((n) => n + 1);
+      setIsModalOpen(false);
+      return true;
+    }
+    if (tabHistoryRef.current.length > 0) {
+      const prevTab = tabHistoryRef.current.pop()!;
+      setIsAddRequested(false);
+      setActiveTab(prevTab);
+      return true;
+    }
+    if (activeTabRef.current === 'analytics' || activeTabRef.current === 'settings') {
+      setActiveTab(settings.workspace.defaultView);
+      return true;
+    }
+    return false;
+  }, [settings.workspace.defaultView]);
+
   useEffect(() => {
-    return registerAndroidBackHandler(() => {
-      if (isModalOpen) {
-        setIsModalOpen(false);
-        return true;
-      }
-      if (isAuthenticated && (activeTab === 'analytics' || activeTab === 'settings')) {
-        setActiveTab(settings.workspace.defaultView);
-        return true;
-      }
-      return false;
-    });
-  }, [isAuthenticated, activeTab, isModalOpen, settings.workspace.defaultView]);
+    const handlePopState = () => {
+      handleGoBack();
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [handleGoBack]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !isModalOpen) return;
+    window.history.pushState({ kaizenModal: true }, '');
+  }, [isAuthenticated, isModalOpen]);
+
+  useEffect(() => {
+    return registerAndroidBackHandler(handleGoBack);
+  }, [handleGoBack]);
 
   useEffect(() => {
     applyAppearanceSettings(settings);
@@ -175,14 +203,21 @@ export function App() {
     [userId]
   );
 
+  const navigateToTab = useCallback((tab: NavTab) => {
+    if (tab === activeTabRef.current) return;
+    tabHistoryRef.current = [...tabHistoryRef.current.slice(-29), activeTabRef.current];
+    window.history.pushState({ kaizenNav: true, tab }, '');
+    setIsModalOpen(false);
+    setIsAddRequested(false);
+    setActiveTab(tab);
+  }, []);
+
   const handleOpenAnalytics = () => {
-    setActiveTab('analytics');
+    navigateToTab('analytics');
   };
 
   const handleOpenSettings = () => {
-    setIsModalOpen(false);
-    setIsAddRequested(false);
-    setActiveTab('settings');
+    navigateToTab('settings');
   };
 
   const handleUpdateSettings = (updater: (prev: AppSettings) => AppSettings) => {
@@ -199,14 +234,13 @@ export function App() {
   };
 
   const handleLockApp = () => {
+    tabHistoryRef.current = [];
     setIsAuthenticated(false);
     setAuthError(null);
   };
 
   const handleTabChange = (tab: NavTab) => {
-    setIsModalOpen(false);
-    setIsAddRequested(false);
-    setActiveTab(tab);
+    navigateToTab(tab);
   };
 
   const handleAddClick = () => {
@@ -308,6 +342,7 @@ export function App() {
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
+                  closeModalSignal={closeModalSignal}
                 />
               )}
               {activeTab === 'habits' && (
@@ -319,6 +354,7 @@ export function App() {
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
+                  closeModalSignal={closeModalSignal}
                 />
               )}
               {activeTab === 'notes' && (
@@ -333,13 +369,18 @@ export function App() {
                   onEditorStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
                   onAddHandled={() => setIsAddRequested(false)}
+                  closeModalSignal={closeModalSignal}
                 />
               )}
               {activeTab === 'analytics' && (
                 <AnalyticsScreen
                   tasks={tasks}
                   habits={habits}
-                  onNavigateTab={handleTabChange}
+                  onNavigateTab={() => {
+                    if (!handleGoBack()) {
+                      navigateToTab(settings.workspace.defaultView);
+                    }
+                  }}
                 />
               )}
               {activeTab === 'settings' && (
@@ -347,7 +388,11 @@ export function App() {
                   settings={settings}
                   onUpdateSettings={handleUpdateSettings}
                   onResetSettings={handleResetSettings}
-                  onNavigateTab={handleTabChange}
+                  onNavigateTab={() => {
+                    if (!handleGoBack()) {
+                      navigateToTab(settings.workspace.defaultView);
+                    }
+                  }}
                   onLockApp={handleLockApp}
                   tasks={tasks}
                   habits={habits}

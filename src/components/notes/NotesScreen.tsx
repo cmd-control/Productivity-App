@@ -19,6 +19,7 @@ interface NotesScreenProps {
   onEditorStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
+  closeModalSignal?: number;
 }
 
 export const NotesScreen: React.FC<NotesScreenProps> = ({
@@ -31,7 +32,8 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({
   onOpenSettings,
   onEditorStateChange,
   isAddRequested,
-  onAddHandled
+  onAddHandled,
+  closeModalSignal
 }) => {
   const { isScrolled, handleScroll } = useScrolled(8);
   const [searchQuery, setSearchQuery] = useState('');
@@ -42,12 +44,28 @@ export const NotesScreen: React.FC<NotesScreenProps> = ({
 
   // Handle external add request from bottom nav
   useEffect(() => {
+    if (closeModalSignal && closeModalSignal > 0) {
+      setIsEditorOpen(false);
+      setEditingNote(null);
+      setDeletingNote(null);
+    }
+  }, [closeModalSignal]);
+
+  useEffect(() => {
     if (isAddRequested) {
       setEditingNote(null);
       setIsEditorOpen(true);
       onAddHandled?.();
     }
   }, [isAddRequested, onAddHandled]);
+
+  useEffect(() => {
+    if (closeModalSignal && closeModalSignal > 0) {
+      setIsEditorOpen(false);
+      setEditingNote(null);
+      setDeletingNote(null);
+    }
+  }, [closeModalSignal]);
 
   useEffect(() => {
     onEditorStateChange?.(isEditorOpen);

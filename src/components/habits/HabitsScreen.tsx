@@ -20,6 +20,7 @@ interface HabitsScreenProps {
   onModalStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
+  closeModalSignal?: number;
 }
 
 export const HabitsScreen: React.FC<HabitsScreenProps> = ({
@@ -29,7 +30,8 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
   onOpenSettings,
   onModalStateChange,
   isAddRequested,
-  onAddHandled
+  onAddHandled,
+  closeModalSignal
 }) => {
   const { isScrolled, handleScroll } = useScrolled(8);
   const [internalHabits, setInternalHabits] = useState<Habit[]>(INITIAL_HABITS);
@@ -49,6 +51,13 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
       onAddHandled?.();
     }
   }, [isAddRequested, onAddHandled]);
+
+  useEffect(() => {
+    if (closeModalSignal && closeModalSignal > 0) {
+      setIsAddModalOpen(false);
+      setEditingHabit(null);
+    }
+  }, [closeModalSignal]);
 
   // Notify parent about modal state to hide bottom nav
   const isAnyModalOpen = isAddModalOpen || editingHabit !== null;

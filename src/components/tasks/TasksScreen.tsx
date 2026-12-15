@@ -24,6 +24,7 @@ interface TasksScreenProps {
   onModalStateChange?: (isOpen: boolean) => void;
   isAddRequested?: boolean;
   onAddHandled?: () => void;
+  closeModalSignal?: number;
 }
 
 export const TasksScreen: React.FC<TasksScreenProps> = ({
@@ -33,7 +34,8 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
   onOpenSettings,
   onModalStateChange,
   isAddRequested,
-  onAddHandled
+  onAddHandled,
+  closeModalSignal
 }) => {
   const { isScrolled, handleScroll } = useScrolled(8);
   const [internalTasks, setInternalTasks] = useState<Task[]>(INITIAL_TASKS);
@@ -53,6 +55,13 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
       onAddHandled?.();
     }
   }, [isAddRequested, onAddHandled]);
+
+  useEffect(() => {
+    if (closeModalSignal && closeModalSignal > 0) {
+      setIsAddModalOpen(false);
+      setEditingTask(null);
+    }
+  }, [closeModalSignal]);
 
   // Notify parent component about modal/bottom sheet state to hide/show bottom nav
   const isAnyModalOpen = isAddModalOpen || editingTask !== null;
