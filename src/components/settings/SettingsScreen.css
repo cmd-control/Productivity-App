@@ -240,6 +240,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 12px 0;
   border-bottom: 1px solid var(--border-divider);
@@ -323,9 +324,32 @@
   border-color: var(--primary);
 }
 
+.settings-select {
+  max-width: 165px;
+}
+
 .settings-input--compact {
   width: 96px;
   padding: 0 8px;
+}
+
+@media (max-width: 400px) {
+  .settings-layout {
+    padding: 8px 14px 24px;
+  }
+
+  .settings-page-header {
+    padding: 16px 14px 12px;
+  }
+
+  .settings-time-range {
+    width: 100%;
+  }
+
+  .settings-input--compact {
+    flex: 1;
+    min-width: 0;
+  }
 }
 
 .settings-time-range {
