@@ -15,6 +15,7 @@ import { Task } from '../../types/tasks';
 import { Habit } from '../../types/habits';
 import { NavTab } from '../../types/navigation';
 import { useScrolled } from '../common/useScrolled';
+import { addDays, getLocalDateString } from '../../utils/taskDates';
 import './AnalyticsScreen.css';
 
 interface AnalyticsScreenProps {
@@ -41,7 +42,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
 
   const totalHabits = habits.length;
   const habitsCompletedToday = habits.filter((h) => h.completedToday).length;
-  const habitConsistencyRate = totalHabits > 0 ? Math.round((habitsCompletedToday / totalHabits) * 100) : 86;
+  const habitConsistencyRate = totalHabits > 0 ? Math.round((habitsCompletedToday / totalHabits) * 100) : 0;
   const currentBestStreak = habits.length > 0 ? Math.max(...habits.map((h) => h.streak), 0) : 0;
 
   // Strongest habit (highest streak)
@@ -68,58 +69,116 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
     return anyActive.length > 0 ? anyActive[0] : null;
   }, [tasks]);
 
-  // Calculated Productivity Score & Comparison according to period
+  // Calculated Productivity Score & Comparison strictly from actual tasks & habits
   const { productivityScore, periodComparison, periodNote, chartData } = useMemo(() => {
-    // Base weighted score: 55% task completion + 45% habit consistency
-    const baseScore = Math.min(
-      98,
-      Math.max(62, Math.round(taskCompletionRate * 0.55 + habitConsistencyRate * 0.45))
-    );
+    const hasAnyData = totalTasks > 0 || totalHabits > 0;
+    const todayStr = getLocalDateString();
+
+    const baseScore = hasAnyData
+      ? Math.min(100, Math.round(taskCompletionRate * 0.55 + habitConsistencyRate * 0.45))
+      : 0;
+
+    // Count actual completions on a given YYYY-MM-DD date
+    const getCompletionsForDate = (dateStr: string): number => {
+      const taskHits = tasks.filter(
+        (t) => t.isCompleted && t.completedAt && t.completedAt.slice(0, 10) === dateStr
+      ).length;
+      const habitHits = habits.filter((h) => {
+        if (dateStr === todayStr && h.completedToday) return true;
+        return h.completedDates?.includes(dateStr) ?? false;
+      }).length;
+      return taskHits + habitHits;
+    };
+
+    const dailyCapacity = Math.max(1, totalTasks + totalHabits);
 
     if (selectedPeriod === '7d') {
+      const days = Array.from({ length: 7 }, (_, i) => {
+        const dateStr = addDays(todayStr, i - 6);
+        const dateObj = new Date(`${dateStr}T12:00:00`);
+        const label = dateObj.toLocaleDateString('en-US', { weekday: 'short' });
+        const hits = getCompletionsForDate(dateStr);
+        const value = hasAnyData ? Math.min(100, Math.round((hits / dailyCapacity) * 100)) : 0;
+        return {
+          label,
+          value,
+          active: dateStr === todayStr && value > 0,
+        };
+      });
+
+      const avg = hasAnyData
+        ? Math.round(days.reduce((sum, d) => sum + d.value, 0) / days.length)
+        : 0;
+
       return {
         productivityScore: baseScore,
-        periodComparison: '+6%',
-        periodNote: 'Compared with previous 7-day period',
-        chartData: [
-          { label: 'Mon', value: 65, active: false },
-          { label: 'Tue', value: 72, active: false },
-          { label: 'Wed', value: 70, active: false },
-          { label: 'Thu', value: 84, active: false },
-          { label: 'Fri', value: 92, active: true },
-          { label: 'Sat', value: 88, active: false },
-          { label: 'Sun', value: Math.max(75, baseScore), active: true }
-        ]
+        periodComparison: hasAnyData ? `${avg}% avg` : '0%',
+        periodNote: 'Based on your last 7 days of activity',
+        chartData: days,
       };
     }
 
     if (selectedPeriod === '30d') {
+      const weeks = Array.from({ length: 4 }, (_, wIdx) => {
+        const startOffset = (wIdx - 3) * 7 - 6;
+        let hits = 0;
+        for (let d = 0; d < 7; d++) {
+          hits += getCompletionsForDate(addDays(todayStr, startOffset + d));
+        }
+        const value = hasAnyData
+          ? Math.min(100, Math.round((hits / (dailyCapacity * 7)) * 100))
+          : 0;
+        return {
+          label: `W${wIdx + 1}`,
+          value,
+          active: wIdx === 3 && value > 0,
+        };
+      });
+
+      const avg = hasAnyData
+        ? Math.round(weeks.reduce((sum, w) => sum + w.value, 0) / weeks.length)
+        : 0;
+
       return {
-        productivityScore: Math.min(100, baseScore + 4),
-        periodComparison: '+11%',
-        periodNote: 'Compared with previous 30-day period',
-        chartData: [
-          { label: 'W1', value: 74, active: false },
-          { label: 'W2', value: 78, active: false },
-          { label: 'W3', value: 82, active: false },
-          { label: 'W4', value: 89, active: true },
-          { label: 'W5', value: Math.min(96, baseScore + 6), active: true }
-        ]
+        productivityScore: baseScore,
+        periodComparison: hasAnyData ? `${avg}% avg` : '0%',
+        periodNote: 'Based on your last 30 days of activity',
+        chartData: weeks,
       };
     }
 
-    // 90d
+    // 90d (3 x 30-day periods)
+    const months = Array.from({ length: 3 }, (_, mIdx) => {
+      const startOffset = (mIdx - 2) * 30 - 29;
+      let hits = 0;
+      for (let d = 0; d < 30; d++) {
+        hits += getCompletionsForDate(addDays(todayStr, startOffset + d));
+      }
+      const value = hasAnyData
+        ? Math.min(100, Math.round((hits / (dailyCapacity * 30)) * 100))
+        : 0;
+      return {
+        label: `M${mIdx + 1}`,
+        value,
+        active: mIdx === 2 && value > 0,
+      };
+    });
+
+    const avg = hasAnyData
+      ? Math.round(months.reduce((sum, m) => sum + m.value, 0) / months.length)
+      : 0;
+
     return {
-      productivityScore: Math.min(100, baseScore + 7),
-      periodComparison: '+18%',
-      periodNote: 'Compared with previous quarter (90 days)',
-      chartData: [
-        { label: 'Month 1', value: 71, active: false },
-        { label: 'Month 2', value: 80, active: false },
-        { label: 'Month 3', value: Math.min(98, baseScore + 8), active: true }
-      ]
+      productivityScore: baseScore,
+      periodComparison: hasAnyData ? `${avg}% avg` : '0%',
+      periodNote: 'Based on your last 90 days of activity',
+      chartData: months,
     };
-  }, [selectedPeriod, taskCompletionRate, habitConsistencyRate]);
+  }, [selectedPeriod, tasks, habits, totalTasks, totalHabits, taskCompletionRate, habitConsistencyRate]);
+
+  const focusPct = totalTasks > 0 ? Math.round(taskCompletionRate * 0.58) : 0;
+  const habitPct = totalHabits > 0 ? Math.round(habitConsistencyRate * 0.24) : 0;
+  const remainingPct = totalTasks > 0 || totalHabits > 0 ? Math.max(0, 100 - focusPct - habitPct) : 0;
 
   return (
     <div className="analytics-screen-container">
@@ -205,23 +264,23 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
             <div className="progress-multi-track">
               <div 
                 className="track-segment-focus" 
-                style={{ width: `${Math.max(20, Math.round(taskCompletionRate * 0.58))}%` }} 
+                style={{ width: `${focusPct}%` }} 
                 title="Focus Execution" 
               />
               <div 
                 className="track-segment-habits" 
-                style={{ width: `${Math.max(15, Math.round(habitConsistencyRate * 0.24))}%` }} 
+                style={{ width: `${habitPct}%` }} 
                 title="Habit Cadence" 
               />
               <div 
                 className="track-segment-scope" 
-                style={{ width: `${Math.max(10, 100 - Math.round(taskCompletionRate * 0.58) - Math.round(habitConsistencyRate * 0.24))}%` }} 
+                style={{ width: `${remainingPct}%` }} 
                 title="Remaining Scope" 
               />
             </div>
             <div className="progress-legend-row">
-              <span className="legend-item"><span className="legend-dot focus-dot" /> Focus {Math.round(taskCompletionRate * 0.58)}%</span>
-              <span className="legend-item"><span className="legend-dot habit-dot" /> Habits {Math.round(habitConsistencyRate * 0.24)}%</span>
+              <span className="legend-item"><span className="legend-dot focus-dot" /> Focus {focusPct}%</span>
+              <span className="legend-item"><span className="legend-dot habit-dot" /> Habits {habitPct}%</span>
               <span className="legend-target">Target: 80%+</span>
             </div>
           </div>
@@ -240,7 +299,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
               <span className="metric-title">Tasks Completed</span>
               <div className="metric-val-row">
                 <span className="metric-num">{completedTasksCount}</span>
-                <span className="metric-delta-positive">+{Math.max(4, completedTasksCount * 2)}%</span>
+                <span className="metric-sub-label">of {totalTasks} total</span>
               </div>
             </div>
 
@@ -249,7 +308,7 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
               <span className="metric-title">Completion Rate</span>
               <div className="metric-val-row">
                 <span className="metric-num">{taskCompletionRate}%</span>
-                <span className="metric-delta-positive">+4%</span>
+                <span className="metric-sub-label">tasks done</span>
               </div>
             </div>
 
@@ -303,7 +362,11 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
 
           <div className="trend-insight-banner">
             <Sparkles size={14} className="trend-banner-icon" />
-            <span>Your completion rhythm consistently strengthens towards target milestones.</span>
+            <span>
+              {totalTasks === 0 && totalHabits === 0
+                ? 'Add tasks or habits to start tracking your completion rhythm.'
+                : 'Completion bars reflect your recorded tasks and habit check-ins.'}
+            </span>
           </div>
         </section>
 
@@ -429,9 +492,11 @@ export const AnalyticsScreen: React.FC<AnalyticsScreenProps> = ({
 
           <div className="ai-coach-body">
             <p className="ai-advice-paragraph">
-              {urgentTask
-                ? `You completed ${completedTasksCount} tasks this week, with strong routine execution. Prioritize closing "${urgentTask.title}" before starting secondary items to sustain momentum.`
-                : `Your habit adherence is running at ${habitConsistencyRate}%. Maintaining a dedicated focus block in the morning significantly boosts your overall completion rate.`}
+              {totalTasks === 0 && totalHabits === 0
+                ? 'No tasks or habits recorded yet. Create your first task or habit to begin generating streaks and activity insights.'
+                : urgentTask
+                  ? `You have completed ${completedTasksCount} of ${totalTasks} tasks. Prioritize closing "${urgentTask.title}" to keep momentum steady.`
+                  : `Your habit adherence today is ${habitConsistencyRate}% (${habitsCompletedToday} of ${totalHabits}). Keep checking in daily to build your streak.`}
             </p>
             <div className="ai-footer-note">
               <Clock size={11} />

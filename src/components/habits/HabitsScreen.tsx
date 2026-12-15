@@ -9,6 +9,7 @@ import { HabitFilterChips } from './HabitFilterChips';
 import { HabitCard } from './HabitCard';
 import { AddHabitModal } from './AddHabitModal';
 import { useScrolled } from '../common/useScrolled';
+import { getLocalDateString } from '../../utils/taskDates';
 import './HabitsScreen.css';
 
 interface HabitsScreenProps {
@@ -61,6 +62,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
 
   // Toggle habit completion today
   const handleToggleComplete = (id: string) => {
+    const todayStr = getLocalDateString();
     setHabits((prevHabits) =>
       prevHabits.map((habit) => {
         if (habit.id !== id) return habit;
@@ -69,13 +71,20 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
         const streakDelta = isNowCompleted ? 1 : -1;
         const newStreak = Math.max(0, habit.streak + streakDelta);
         const newBestStreak = Math.max(habit.bestStreak, newStreak);
+        const existingDates = habit.completedDates ?? [];
+        const updatedDates = isNowCompleted
+          ? existingDates.includes(todayStr)
+            ? existingDates
+            : [...existingDates, todayStr]
+          : existingDates.filter((d) => d !== todayStr);
 
         return {
           ...habit,
           completedToday: isNowCompleted,
           todayStatus: isNowCompleted ? 'completed' : 'pending',
           streak: newStreak,
-          bestStreak: newBestStreak
+          bestStreak: newBestStreak,
+          completedDates: updatedDates
         };
       })
     );
@@ -142,11 +151,16 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
         title: 'Daily Rhythm',
         completedCount,
         totalCount: totalHabits,
-        percentageDone: percentage,
+        percentageDone:
+          totalHabits > 0 && percentage === 100
+            ? 100
+            : percentage,
         statusNote:
-          percentage === 100
-            ? 'All rituals complete! Great focus.'
-            : `${totalHabits - completedCount} habits remaining today.`
+          totalHabits === 0
+            ? 'No habits added yet.'
+            : percentage === 100
+              ? 'All rituals complete! Great focus.'
+              : `${totalHabits - completedCount} habits remaining today.`
       },
       {
         id: 'streak-momentum',
@@ -154,10 +168,13 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
         title: 'Longest Streak',
         completedCount: maxStreakHabit ? maxStreakHabit.streak : 0,
         totalCount: maxStreakHabit ? maxStreakHabit.bestStreak : 0,
-        percentageDone: 88,
+        percentageDone:
+          maxStreakHabit && maxStreakHabit.bestStreak > 0
+            ? Math.round((maxStreakHabit.streak / maxStreakHabit.bestStreak) * 100)
+            : 0,
         statusNote: maxStreakHabit
           ? `${maxStreakHabit.name} (${maxStreakHabit.streak}d active)`
-          : 'Keep momentum going daily.'
+          : 'No active streaks yet.'
       },
       {
         id: 'flexible-habits',
@@ -165,7 +182,7 @@ export const HabitsScreen: React.FC<HabitsScreenProps> = ({
         title: 'Scheduled Rituals',
         completedCount: highStreakHabits,
         totalCount: specificOrWeekly,
-        percentageDone: specificOrWeekly > 0 ? Math.round((highStreakHabits / specificOrWeekly) * 100) : 75,
+        percentageDone: specificOrWeekly > 0 ? Math.min(100, Math.round((highStreakHabits / specificOrWeekly) * 100)) : 0,
         statusNote: `${specificOrWeekly} flexible & weekly habits tracking on schedule.`
       }
     ];

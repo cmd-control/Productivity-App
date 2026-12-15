@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { ListFilter } from 'lucide-react';
 import { Task, TaskFilterType, InsightCardData } from '../../types/tasks';
-import { INITIAL_TASKS, INSIGHT_CARDS } from './mockData';
+import { INITIAL_TASKS } from './mockData';
 import {
   isTaskOverdue,
   isTaskDueToday,
@@ -70,20 +70,48 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
 
   // Compute live insights cards using actual dates
   const dynamicInsightCards: InsightCardData[] = useMemo(() => {
-    const total = tasks.length || 1;
+    const total = tasks.length;
     const completed = completedTasks.length;
-    const percentage = Math.round((completed / total) * 100);
+    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     const overdueCount = activeTasks.filter((t) => isTaskOverdue(t.dueDate, t.isCompleted)).length;
+    const highPriorityCount = activeTasks.filter((t) => t.priority === 'High').length;
+    const dueTodayCount = activeTasks.filter((t) => isTaskDueToday(t.dueDate, t.isCompleted)).length;
 
     return [
       {
-        ...INSIGHT_CARDS[0],
+        id: 'today-progress',
+        categoryLabel: 'EXECUTION',
+        title: "Today's Progress",
         completedCount: completed,
         totalCount: total,
         percentageDone: percentage,
         statusNote: `${activeTasks.length} tasks remaining • ${overdueCount} overdue`
       },
-      ...INSIGHT_CARDS.slice(1)
+      {
+        id: 'priority-focus',
+        categoryLabel: 'PRIORITY',
+        title: 'High Priority',
+        completedCount: tasks.filter((t) => t.priority === 'High' && t.isCompleted).length,
+        totalCount: tasks.filter((t) => t.priority === 'High').length,
+        percentageDone:
+          tasks.filter((t) => t.priority === 'High').length > 0
+            ? Math.round(
+                (tasks.filter((t) => t.priority === 'High' && t.isCompleted).length /
+                  tasks.filter((t) => t.priority === 'High').length) *
+                  100
+              )
+            : 0,
+        statusNote: `${highPriorityCount} high-priority tasks active`
+      },
+      {
+        id: 'due-today-focus',
+        categoryLabel: 'SCHEDULE',
+        title: 'Due Today',
+        completedCount: 0,
+        totalCount: dueTodayCount,
+        percentageDone: 0,
+        statusNote: `${dueTodayCount} tasks due today`
+      }
     ];
   }, [tasks, completedTasks, activeTasks]);
 

@@ -181,6 +181,8 @@
     max-height: 100%;
     height: 100vh;
     height: 100dvh;
+    padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     border-radius: 0;
     border: none;
     box-shadow: none;

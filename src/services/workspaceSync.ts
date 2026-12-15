@@ -1,9 +1,6 @@
 import { Task } from '../types/tasks';
 import { Habit } from '../types/habits';
 import { Note } from '../types/notes';
-import { INITIAL_TASKS } from '../components/tasks/mockData';
-import { INITIAL_HABITS } from '../components/habits/mockHabitsData';
-import { INITIAL_NOTES } from '../components/notes/mockNotesData';
 import { getLocalDateString } from '../utils/taskDates';
 import { storageFallback } from './storageFallback';
 import * as tasksService from './tasksService';
@@ -48,39 +45,6 @@ export async function loadWorkspaceData(userId: string | null): Promise<Workspac
       habits: storageFallback.getHabits(),
       notes: storageFallback.getNotes(),
     };
-  }
-
-  // Seed initial demo data once for a brand-new remote workspace
-  if (
-    remoteTasks.length === 0 &&
-    remoteHabits.length === 0 &&
-    remoteNotes.length === 0 &&
-    !storageFallback.hasSeededRemote()
-  ) {
-    const [seededTasks, seededHabits, seededNotes] = await Promise.all([
-      Promise.all(INITIAL_TASKS.map((t) => tasksService.createTask(t, userId))),
-      Promise.all(INITIAL_HABITS.map((h) => habitsService.createHabit(h, userId))),
-      Promise.all(
-        INITIAL_NOTES.map((n) =>
-          notesService.createNote(
-            { title: n.title, content: n.content, isPinned: n.isPinned },
-            userId
-          )
-        )
-      ),
-    ]);
-
-    storageFallback.markSeededRemote();
-
-    const tasks = seededTasks.filter((t): t is Task => t !== null);
-    const habits = seededHabits.filter((h): h is Habit => h !== null);
-    const notes = seededNotes.filter((n): n is Note => n !== null);
-
-    storageFallback.saveTasks(tasks);
-    storageFallback.saveHabits(habits);
-    storageFallback.saveNotes(notes);
-
-    return { tasks, habits, notes };
   }
 
   storageFallback.saveTasks(remoteTasks);
