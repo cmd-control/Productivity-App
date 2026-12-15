@@ -10,6 +10,8 @@ export interface Task {
   description?: string;
   priority: PriorityLevel;
   category: TaskCategory;
+  startDate: string; // Local calendar date in YYYY-MM-DD format
+  dueDate: string | null; // null means no deadline
   dateRange: string;
   isCompleted: boolean;
   dueDateStatus?: {

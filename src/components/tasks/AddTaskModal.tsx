@@ -1,6 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Sparkles, Calendar, Tag, AlertCircle, FileText, Check, Edit3, Trash2 } from 'lucide-react';
 import { PriorityLevel, Task } from '../../types/tasks';
+import {
+  getLocalDateString,
+  addDays,
+  getWeekStart,
+  getWeekEnd,
+  formatDateRange,
+  getDueDateStatus
+} from '../../utils/taskDates';
 import './AddTaskModal.css';
 
 interface AddTaskModalProps {
@@ -19,11 +27,32 @@ const PRIORITIES: { level: PriorityLevel; label: string }[] = [
   { level: 'High', label: 'High' }
 ];
 
-const DATE_PRESETS = [
-  { label: 'Today', range: 'Today', status: { type: 'due-today' as const, label: 'Due Today', sublabel: 'Focus' } },
-  { label: 'Tomorrow', range: 'Tomorrow', status: { type: 'due-tomorrow' as const, label: 'Due Tomorrow', sublabel: 'Upcoming' } },
-  { label: 'This Week', range: 'Sep 15 → Sep 18', status: { type: 'upcoming' as const, label: 'Due in 3 days', sublabel: 'Sep 18' } },
-  { label: 'Next Week', range: 'Sep 21 → Sep 25', status: { type: 'upcoming' as const, label: 'Due Next Week', sublabel: 'Sep 25' } }
+interface DatePresetOption {
+  label: string;
+  getDates: (today: string) => { startDate: string; dueDate: string | null };
+}
+
+const DATE_PRESET_OPTIONS: DatePresetOption[] = [
+  {
+    label: 'Today',
+    getDates: (today) => ({ startDate: today, dueDate: today })
+  },
+  {
+    label: 'Tomorrow',
+    getDates: (today) => ({ startDate: today, dueDate: addDays(today, 1) })
+  },
+  {
+    label: 'This Week',
+    getDates: (today) => ({ startDate: today, dueDate: getWeekEnd(today) })
+  },
+  {
+    label: 'Next Week',
+    getDates: (today) => {
+      const nextMonday = addDays(getWeekStart(today), 7);
+      const nextSunday = addDays(getWeekEnd(today), 7);
+      return { startDate: nextMonday, dueDate: nextSunday };
+    }
+  }
 ];
 
 export const AddTaskModal: React.FC<AddTaskModalProps> = ({
@@ -43,12 +72,18 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
   const [customCategory, setCustomCategory] = useState('');
   const [isAddingCustomCategory, setIsAddingCustomCategory] = useState(false);
   const [priority, setPriority] = useState<PriorityLevel>('High');
-  const [selectedDatePreset, setSelectedDatePreset] = useState(DATE_PRESETS[0]);
-  const [customDateRange, setCustomDateRange] = useState('');
+
+  // Dynamic Date States
+  const [startDate, setStartDate] = useState('');
+  const [dueDate, setDueDate] = useState<string | null>(null);
+  const [selectedPresetLabel, setSelectedPresetLabel] = useState<string | null>('Today');
   const [isCustomDate, setIsCustomDate] = useState(false);
+  const [dateError, setDateError] = useState('');
 
   useEffect(() => {
     if (isOpen) {
+      const today = getLocalDateString();
+
       if (initialTask) {
         setTitle(initialTask.title || '');
         setDescription(initialTask.description || '');
@@ -66,23 +101,30 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           setSelectedCategory('Projects');
         }
 
-        // Check date preset vs custom
-        const matchedPreset = DATE_PRESETS.find((p) => p.range.toLowerCase() === initialTask.dateRange?.toLowerCase());
+        // Initialize dates directly from initialTask
+        const taskStartDate = initialTask.startDate || today;
+        const taskDueDate = initialTask.dueDate !== undefined ? initialTask.dueDate : today;
+
+        setStartDate(taskStartDate);
+        setDueDate(taskDueDate);
+
+        // Check if initialTask matches any preset relative to today
+        const matchedPreset = DATE_PRESET_OPTIONS.find((preset) => {
+          const pDates = preset.getDates(today);
+          return pDates.startDate === taskStartDate && pDates.dueDate === taskDueDate;
+        });
+
         if (matchedPreset) {
-          setSelectedDatePreset(matchedPreset);
+          setSelectedPresetLabel(matchedPreset.label);
           setIsCustomDate(false);
-          setCustomDateRange('');
-        } else if (initialTask.dateRange) {
-          setIsCustomDate(true);
-          setCustomDateRange(initialTask.dateRange);
         } else {
-          setSelectedDatePreset(DATE_PRESETS[0]);
-          setIsCustomDate(false);
-          setCustomDateRange('');
+          setSelectedPresetLabel(null);
+          setIsCustomDate(true);
         }
 
         setIsAddingCustomCategory(false);
         setCustomCategory('');
+        setDateError('');
       } else {
         // Reset to clean defaults
         setTitle('');
@@ -92,34 +134,62 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
         setCustomCategory('');
         setIsAddingCustomCategory(false);
         setPriority('High');
-        setSelectedDatePreset(DATE_PRESETS[0]);
-        setCustomDateRange('');
+
+        // Initialize default dates to "Today" preset
+        const defaultPreset = DATE_PRESET_OPTIONS[0];
+        const defaultDates = defaultPreset.getDates(today);
+        setStartDate(defaultDates.startDate);
+        setDueDate(defaultDates.dueDate);
+        setSelectedPresetLabel(defaultPreset.label);
         setIsCustomDate(false);
+        setDateError('');
       }
     }
   }, [isOpen, initialTask]);
 
   if (!isOpen) return null;
 
+  const handleSelectPreset = (preset: DatePresetOption) => {
+    const today = getLocalDateString();
+    const dates = preset.getDates(today);
+    setStartDate(dates.startDate);
+    setDueDate(dates.dueDate);
+    setSelectedPresetLabel(preset.label);
+    setIsCustomDate(false);
+    setDateError('');
+  };
+
+  const handleSelectCustom = () => {
+    setIsCustomDate(true);
+    setSelectedPresetLabel(null);
+    setDateError('');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
+
+    const trimmedStartDate = startDate.trim();
+    if (!trimmedStartDate) {
+      setDateError('Start date is required.');
+      return;
+    }
+
+    const trimmedDueDate = dueDate && dueDate.trim() ? dueDate.trim() : null;
+
+    if (trimmedDueDate && trimmedDueDate < trimmedStartDate) {
+      setDateError('Due date cannot be earlier than start date.');
+      return;
+    }
+
+    setDateError('');
 
     const finalCategory = isAddingCustomCategory && customCategory.trim()
       ? customCategory.trim()
       : selectedCategory;
 
-    const finalDateRange = isCustomDate && customDateRange.trim()
-      ? customDateRange.trim()
-      : selectedDatePreset.range;
-
-    const finalDueDateStatus = isCustomDate
-      ? {
-          type: 'upcoming' as const,
-          label: 'Scheduled',
-          sublabel: finalDateRange
-        }
-      : selectedDatePreset.status;
+    const finalDateRange = formatDateRange(trimmedStartDate, trimmedDueDate);
+    const finalDueDateStatus = getDueDateStatus(trimmedDueDate);
 
     if (isEditMode && initialTask && onUpdateTask) {
       onUpdateTask({
@@ -128,6 +198,8 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
         description: description.trim() || undefined,
         priority,
         category: finalCategory,
+        startDate: trimmedStartDate,
+        dueDate: trimmedDueDate,
         dateRange: finalDateRange,
         dueDateStatus: finalDueDateStatus
       });
@@ -137,6 +209,8 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
         description: description.trim() || undefined,
         priority,
         category: finalCategory,
+        startDate: trimmedStartDate,
+        dueDate: trimmedDueDate,
         dateRange: finalDateRange,
         isCompleted: false,
         dueDateStatus: finalDueDateStatus
@@ -306,23 +380,20 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                 <span className="schedule-box-title">Schedule & Due Date</span>
               </div>
               <span className="schedule-active-badge">
-                {isCustomDate ? customDateRange || 'Custom' : selectedDatePreset.range}
+                {startDate ? formatDateRange(startDate, dueDate) : 'Schedule'}
               </span>
             </div>
 
             {/* Quick date preset pills */}
             <div className="date-preset-grid">
-              {DATE_PRESETS.map((preset) => {
-                const isSelected = !isCustomDate && selectedDatePreset.label === preset.label;
+              {DATE_PRESET_OPTIONS.map((preset) => {
+                const isSelected = !isCustomDate && selectedPresetLabel === preset.label;
                 return (
                   <button
                     key={preset.label}
                     type="button"
                     className={`date-preset-btn ${isSelected ? 'active' : ''}`}
-                    onClick={() => {
-                      setIsCustomDate(false);
-                      setSelectedDatePreset(preset);
-                    }}
+                    onClick={() => handleSelectPreset(preset)}
                   >
                     {preset.label}
                   </button>
@@ -331,22 +402,95 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
               <button
                 type="button"
                 className={`date-preset-btn ${isCustomDate ? 'active' : ''}`}
-                onClick={() => setIsCustomDate(true)}
+                onClick={handleSelectCustom}
               >
                 Custom Range
               </button>
             </div>
 
-            {/* Custom Range Input Field when active */}
+            {/* Custom Range Date Pickers when active */}
             {isCustomDate && (
-              <div className="custom-date-row">
-                <input
-                  type="text"
-                  placeholder="e.g. Sep 18 → Sep 22 or Tomorrow 5:00 PM"
-                  value={customDateRange}
-                  onChange={(e) => setCustomDateRange(e.target.value)}
-                  className="form-input custom-date-input"
-                />
+              <div className="custom-date-row" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <div>
+                    <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'block', marginBottom: '4px' }}>
+                      Start Date <span style={{ color: 'var(--primary)' }}>*</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={startDate}
+                      onChange={(e) => {
+                        setStartDate(e.target.value);
+                        setDateError('');
+                      }}
+                      className="form-input custom-date-input"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                      <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
+                        Due Date
+                      </label>
+                      {dueDate !== null && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDueDate(null);
+                            setDateError('');
+                          }}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            color: 'var(--primary)',
+                            fontSize: '10px',
+                            cursor: 'pointer',
+                            padding: 0
+                          }}
+                        >
+                          No deadline
+                        </button>
+                      )}
+                    </div>
+                    <input
+                      type="date"
+                      value={dueDate ?? ''}
+                      min={startDate || undefined}
+                      onChange={(e) => {
+                        setDueDate(e.target.value || null);
+                        setDateError('');
+                      }}
+                      className="form-input custom-date-input"
+                    />
+                  </div>
+                </div>
+
+                {/* Clear checkbox indicator for no deadline */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <label style={{ fontSize: '11px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={dueDate === null}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setDueDate(null);
+                        } else {
+                          setDueDate(startDate || getLocalDateString());
+                        }
+                        setDateError('');
+                      }}
+                      style={{ accentColor: 'var(--primary)' }}
+                    />
+                    <span>No deadline (open-ended task)</span>
+                  </label>
+                </div>
+
+                {dateError && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--error)', fontSize: '11px', marginTop: '2px' }}>
+                    <AlertCircle size={12} />
+                    <span>{dateError}</span>
+                  </div>
+                )}
               </div>
             )}
           </div>

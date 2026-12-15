@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { MobileContainer } from './components/layout/MobileContainer';
 import { BottomNav } from './components/layout/BottomNav';
 import { AuthScreen } from './components/auth/AuthScreen';
@@ -6,110 +6,124 @@ import { TasksScreen } from './components/tasks/TasksScreen';
 import { HabitsScreen } from './components/habits/HabitsScreen';
 import { NotesScreen } from './components/notes/NotesScreen';
 import { AnalyticsScreen } from './components/analytics/AnalyticsScreen';
-import { INITIAL_TASKS } from './components/tasks/mockData';
-import { INITIAL_HABITS } from './components/habits/mockHabitsData';
-import { INITIAL_NOTES } from './components/notes/mockNotesData';
 import { Task } from './types/tasks';
 import { Habit } from './types/habits';
 import { Note } from './types/notes';
 import { NavTab } from './types/navigation';
-import { supabase } from './lib/supabase';
+import {
+  ensureSupabaseSession,
+  getStoredAuthState,
+  setStoredAuthState,
+  verifyAppPin,
+} from './services/authService';
+import { storageFallback } from './services/storageFallback';
+import {
+  isUuid,
+  loadWorkspaceData,
+  syncHabitDiff,
+  syncTaskDiff,
+} from './services/workspaceSync';
+import * as notesService from './services/notesService';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('habits');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [authLoading, setAuthLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(getStoredAuthState);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [authSuccess, setAuthSuccess] = useState<string | null>(null);
-  const [isSendingLink, setIsSendingLink] = useState(false);
-  const [tasks, setTasks] = useState<Task[]>(INITIAL_TASKS);
-  const [habits, setHabits] = useState<Habit[]>(INITIAL_HABITS);
-  const [notes, setNotes] = useState<Note[]>(INITIAL_NOTES);
+  const [userId, setUserId] = useState<string | null>(null);
+
+  const [tasks, setTasks] = useState<Task[]>(() => storageFallback.getTasks());
+  const [habits, setHabits] = useState<Habit[]>(() => storageFallback.getHabits());
+  const [notes, setNotes] = useState<Note[]>(() => storageFallback.getNotes());
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isAddRequested, setIsAddRequested] = useState(false);
 
+  const tasksRef = useRef<Task[]>(tasks);
+  const habitsRef = useRef<Habit[]>(habits);
+  const notesRef = useRef<Note[]>(notes);
+  tasksRef.current = tasks;
+  habitsRef.current = habits;
+  notesRef.current = notes;
+
   useEffect(() => {
+    if (!isAuthenticated) return;
+
     let isMounted = true;
 
-    const checkSession = async () => {
-      const { data, error } = await supabase.auth.getSession();
+    const hydrateWorkspace = async () => {
+      const uid = await ensureSupabaseSession();
+      if (!isMounted) return;
+      setUserId(uid);
 
+      const data = await loadWorkspaceData(uid);
       if (!isMounted) return;
 
-      if (error) {
-        setAuthError(error.message);
-      }
-
-      setIsAuthenticated(!!data.session);
-      setAuthLoading(false);
+      setTasks(data.tasks);
+      setHabits(data.habits);
+      setNotes(data.notes);
     };
 
-    void checkSession();
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!isMounted) return;
-
-      setIsAuthenticated(!!session);
-      setAuthLoading(false);
-    });
+    void hydrateWorkspace();
 
     return () => {
       isMounted = false;
-      subscription.unsubscribe();
     };
-}, []);
+  }, [isAuthenticated]);
 
-  const handleSendMagicLink = async (email: string) => {
-    setIsSendingLink(true);
-    setAuthError(null);
-    setAuthSuccess(null);
-
-    try {
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: window.location.origin,
-          shouldCreateUser: true,
-        },
-      });
-
-      if (error) {
-        throw error;
-      }
-
-      setAuthSuccess('Check your inbox for your sign-in link.');
-    } catch (error) {
-      const message =
-        error instanceof Error
-          ? error.message
-          : 'Something went wrong. Please try again.';
-
-      setAuthError(message);
-    } finally {
-      setIsSendingLink(false);
+  const handleVerifyPin = async (pin: string): Promise<boolean> => {
+    const isValid = await verifyAppPin(pin);
+    if (isValid) {
+      setAuthError(null);
+      setStoredAuthState(true);
+      setIsAuthenticated(true);
+      return true;
     }
+
+    setAuthError('Incorrect PIN. Please try again.');
+    return false;
   };
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setIsAuthenticated(!!session);
-      setAuthLoading(false);
-    });
+  const handleTasksChange: React.Dispatch<React.SetStateAction<Task[]>> = useCallback(
+    (updater) => {
+      const prevTasks = tasksRef.current;
+      const nextTasks = typeof updater === 'function' ? updater(prevTasks) : updater;
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setIsAuthenticated(!!session);
-      setAuthLoading(false);
-    });
+      setTasks(nextTasks);
+      storageFallback.saveTasks(nextTasks);
 
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
+      if (userId) {
+        void syncTaskDiff(prevTasks, nextTasks, userId, (tempId, realTask) => {
+          setTasks((current) => {
+            const reconciled = current.map((t) => (t.id === tempId ? realTask : t));
+            storageFallback.saveTasks(reconciled);
+            return reconciled;
+          });
+        });
+      }
+    },
+    [userId]
+  );
 
+  const handleHabitsChange: React.Dispatch<React.SetStateAction<Habit[]>> = useCallback(
+    (updater) => {
+      const prevHabits = habitsRef.current;
+      const nextHabits = typeof updater === 'function' ? updater(prevHabits) : updater;
+
+      setHabits(nextHabits);
+      storageFallback.saveHabits(nextHabits);
+
+      if (userId) {
+        void syncHabitDiff(prevHabits, nextHabits, userId, (tempId, realHabit) => {
+          setHabits((current) => {
+            const reconciled = current.map((h) => (h.id === tempId ? realHabit : h));
+            storageFallback.saveHabits(reconciled);
+            return reconciled;
+          });
+        });
+      }
+    },
+    [userId]
+  );
 
   const handleOpenAnalytics = () => {
     setActiveTab('analytics');
@@ -129,70 +143,91 @@ export function App() {
   };
 
   const handleAddNote = (noteData: { title: string; content: string }) => {
+    const tempId = `note-${Date.now()}`;
     const newNote: Note = {
-      id: `note-${Date.now()}`,
+      id: tempId,
       title: noteData.title,
       content: noteData.content,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
-    setNotes((prev) => [newNote, ...prev]);
+
+    const nextNotes = [newNote, ...notesRef.current];
+    setNotes(nextNotes);
+    storageFallback.saveNotes(nextNotes);
+
+    if (userId) {
+      void notesService.createNote(noteData, userId).then((created) => {
+        if (!created) return;
+        setNotes((current) => {
+          const reconciled = current.map((n) => (n.id === tempId ? created : n));
+          storageFallback.saveNotes(reconciled);
+          return reconciled;
+        });
+      });
+    }
   };
 
   const handleUpdateNote = (id: string, noteData: { title: string; content: string }) => {
-    setNotes((prev) =>
-      prev.map((n) =>
-        n.id === id
-          ? {
-              ...n,
-              title: noteData.title,
-              content: noteData.content,
-              updatedAt: new Date().toISOString()
-            }
-          : n
-      )
+    const nextNotes = notesRef.current.map((n) =>
+      n.id === id
+        ? {
+            ...n,
+            title: noteData.title,
+            content: noteData.content,
+            updatedAt: new Date().toISOString(),
+          }
+        : n
     );
+    setNotes(nextNotes);
+    storageFallback.saveNotes(nextNotes);
+
+    if (userId && isUuid(id)) {
+      void notesService.updateNote(id, noteData, userId);
+    }
   };
 
   const handleDeleteNote = (id: string) => {
-    setNotes((prev) => prev.filter((n) => n.id !== id));
+    const nextNotes = notesRef.current.filter((n) => n.id !== id);
+    setNotes(nextNotes);
+    storageFallback.saveNotes(nextNotes);
+
+    if (userId && isUuid(id)) {
+      void notesService.deleteNote(id, userId);
+    }
   };
 
   const handleTogglePinNote = (id: string) => {
-    setNotes((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, isPinned: !n.isPinned } : n))
-    );
-  };
+    const target = notesRef.current.find((n) => n.id === id);
+    const nextPinned = !target?.isPinned;
 
-  if (authLoading) {
-    return (
-      <div className="auth-loading">
-        Checking your session...
-      </div>
+    const nextNotes = notesRef.current.map((n) =>
+      n.id === id ? { ...n, isPinned: nextPinned } : n
     );
-  }
+    setNotes(nextNotes);
+    storageFallback.saveNotes(nextNotes);
+
+    if (userId && isUuid(id)) {
+      void notesService.togglePinNote(id, nextPinned, userId);
+    }
+  };
 
   return (
     <MobileContainer>
       {!isAuthenticated ? (
         <AuthScreen
-          onSendMagicLink={handleSendMagicLink}
-          isLoading={isSendingLink || authLoading}
+          onSubmitPin={handleVerifyPin}
           errorMessage={authError}
-          successMessage={authSuccess}
-          onResetStatus={() => {
-            setAuthError(null);
-            setAuthSuccess(null);
-          }}
+          onClearError={() => setAuthError(null)}
         />
       ) : (
         <>
           <main style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
             <div key={activeTab} className="tab-shuttle-bounce">
               {activeTab === 'tasks' && (
-                <TasksScreen 
+                <TasksScreen
                   tasks={tasks}
-                  onTasksChange={setTasks}
+                  onTasksChange={handleTasksChange}
                   onOpenAnalytics={handleOpenAnalytics}
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}
@@ -200,9 +235,9 @@ export function App() {
                 />
               )}
               {activeTab === 'habits' && (
-                <HabitsScreen 
+                <HabitsScreen
                   habits={habits}
-                  onHabitsChange={setHabits}
+                  onHabitsChange={handleHabitsChange}
                   onOpenAnalytics={handleOpenAnalytics}
                   onModalStateChange={setIsModalOpen}
                   isAddRequested={isAddRequested}

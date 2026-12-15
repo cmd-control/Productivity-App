@@ -2,6 +2,11 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { ListFilter } from 'lucide-react';
 import { Task, TaskFilterType, InsightCardData } from '../../types/tasks';
 import { INITIAL_TASKS, INSIGHT_CARDS } from './mockData';
+import {
+  isTaskOverdue,
+  isTaskDueToday,
+  getDueDateStatus
+} from '../../utils/taskDates';
 import { TasksHeader } from './TasksHeader';
 import { QuickInsightsCarousel } from './QuickInsightsCarousel';
 import { SegmentedControl, TaskSegment } from './SegmentedControl';
@@ -61,12 +66,12 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
   const activeTasks = useMemo(() => tasks.filter((t) => !t.isCompleted), [tasks]);
   const completedTasks = useMemo(() => tasks.filter((t) => t.isCompleted), [tasks]);
 
-  // Compute live insights cards
+  // Compute live insights cards using actual dates
   const dynamicInsightCards: InsightCardData[] = useMemo(() => {
     const total = tasks.length || 1;
     const completed = completedTasks.length;
     const percentage = Math.round((completed / total) * 100);
-    const overdueCount = activeTasks.filter((t) => t.dueDateStatus?.type === 'overdue').length;
+    const overdueCount = activeTasks.filter((t) => isTaskOverdue(t.dueDate, t.isCompleted)).length;
 
     return [
       {
@@ -80,26 +85,32 @@ export const TasksScreen: React.FC<TasksScreenProps> = ({
     ];
   }, [tasks, completedTasks, activeTasks]);
 
-  // Filter tasks based on segment and chip selection
+  // Filter tasks based on segment and chip selection using actual task dates
   const displayedTasks = useMemo(() => {
     const baseList = activeSegment === 'active' ? activeTasks : completedTasks;
 
     if (activeFilter === 'all') return baseList;
     if (activeFilter === 'high') return baseList.filter((t) => t.priority === 'High');
-    if (activeFilter === 'due-today') return baseList.filter((t) => t.dueDateStatus?.type === 'due-today');
-    if (activeFilter === 'overdue') return baseList.filter((t) => t.dueDateStatus?.type === 'overdue');
+    if (activeFilter === 'due-today') return baseList.filter((t) => isTaskDueToday(t.dueDate, t.isCompleted));
+    if (activeFilter === 'overdue') return baseList.filter((t) => isTaskOverdue(t.dueDate, t.isCompleted));
     if (activeFilter === 'projects') return baseList.filter((t) => t.category === 'Projects');
     if (activeFilter === 'college') return baseList.filter((t) => t.category === 'College');
 
     return baseList;
   }, [activeSegment, activeTasks, completedTasks, activeFilter]);
 
-  // Toggle task completion
+  // Toggle task completion, preserving DB consistency (completedAt and dueDateStatus)
   const handleToggleComplete = (id: string) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id === id) {
-          return { ...task, isCompleted: !task.isCompleted };
+          const nextCompleted = !task.isCompleted;
+          return {
+            ...task,
+            isCompleted: nextCompleted,
+            completedAt: nextCompleted ? new Date().toISOString() : undefined,
+            dueDateStatus: nextCompleted ? undefined : getDueDateStatus(task.dueDate)
+          };
         }
         return task;
       })

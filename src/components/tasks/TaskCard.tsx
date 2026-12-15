@@ -1,6 +1,12 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Check, AlertTriangle, Clock, Calendar, MoreVertical, Edit3, Trash2 } from 'lucide-react';
 import { Task } from '../../types/tasks';
+import {
+  isTaskOverdue,
+  isTaskDueToday,
+  isTaskDueTomorrow,
+  formatReadableDate
+} from '../../utils/taskDates';
 import './TaskCard.css';
 
 interface TaskCardProps {
@@ -34,19 +40,34 @@ export const TaskCard: React.FC<TaskCardProps> = ({
     };
   }, [isMenuOpen]);
 
-  const isOverdue = task.dueDateStatus?.type === 'overdue' && !task.isCompleted;
+  const isOverdue = isTaskOverdue(task.dueDate, task.isCompleted);
+  const isDueToday = isTaskDueToday(task.dueDate, task.isCompleted);
+  const isDueTomorrow = isTaskDueTomorrow(task.dueDate, task.isCompleted);
 
-  // Format compact deadline text
+  // Status type for styling and deadline badge
+  const statusType = useMemo(() => {
+    if (task.isCompleted) return 'completed';
+    if (!task.dueDate) return 'no-deadline';
+    if (isOverdue) return 'overdue';
+    if (isDueToday) return 'due-today';
+    if (isDueTomorrow) return 'due-tomorrow';
+    return 'upcoming';
+  }, [task.isCompleted, task.dueDate, isOverdue, isDueToday, isDueTomorrow]);
+
+  // Format compact deadline text based directly on real task date values
   const getCompactDeadline = () => {
-    if (task.dueDateStatus) {
-      if (task.dueDateStatus.type === 'overdue') return 'Overdue';
-      if (task.dueDateStatus.type === 'due-today') return 'Today';
-      if (task.dueDateStatus.type === 'due-tomorrow') return 'Tomorrow';
-      return task.dueDateStatus.label.replace('Due in ', '').replace('Due ', '');
+    if (!task.dueDate) {
+      return 'No deadline';
     }
-    const parts = task.dateRange.split('→');
-    return parts[parts.length - 1].trim();
+    if (isOverdue) return 'Overdue';
+    if (isDueToday) return 'Today';
+    if (isDueTomorrow) return 'Tomorrow';
+    return formatReadableDate(task.dueDate);
   };
+
+  const deadlineTooltip = task.dueDate
+    ? `Due: ${formatReadableDate(task.dueDate)} (Start: ${formatReadableDate(task.startDate)})`
+    : `Started: ${formatReadableDate(task.startDate)} (No deadline)`;
 
   return (
     <div
@@ -130,10 +151,13 @@ export const TaskCard: React.FC<TaskCardProps> = ({
 
       {/* Bottom Footer: Compact Deadline & Tactile Checkbox */}
       <div className="task-tile-footer">
-        <div className={`task-tile-deadline ${task.dueDateStatus?.type || 'upcoming'} ${task.isCompleted ? 'completed' : ''}`}>
+        <div
+          className={`task-tile-deadline ${statusType} ${task.isCompleted ? 'completed' : ''}`}
+          title={deadlineTooltip}
+        >
           {isOverdue ? (
             <AlertTriangle size={12} className="deadline-icon overdue" />
-          ) : (task.dueDateStatus?.type === 'due-today' || task.dueDateStatus?.type === 'due-tomorrow') && !task.isCompleted ? (
+          ) : (isDueToday || isDueTomorrow) && !task.isCompleted ? (
             <Clock size={12} className="deadline-icon urgent" />
           ) : (
             <Calendar size={12} className="deadline-icon" />

@@ -1,4 +1,12 @@
 import { Task, InsightCardData } from '../../types/tasks';
+import {
+  getLocalDateString,
+  addDays,
+  formatDateRange,
+  deriveTaskDisplayDates
+} from '../../utils/taskDates';
+
+const today = getLocalDateString();
 
 export const INITIAL_TASKS: Task[] = [
   {
@@ -6,56 +14,44 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Work on SIH Project',
     priority: 'High',
     category: 'Projects',
-    dateRange: 'Sep 10 → Sep 12',
+    startDate: addDays(today, -3),
+    dueDate: addDays(today, -1),
+    ...deriveTaskDisplayDates(addDays(today, -3), addDays(today, -1)),
     isCompleted: false,
-    dueDateStatus: {
-      type: 'overdue',
-      label: 'Overdue by 1 day',
-      sublabel: 'Tap box to check'
-    },
-    createdAt: '2026-09-10T09:00:00.000Z'
+    createdAt: `${addDays(today, -3)}T09:00:00.000Z`
   },
   {
     id: 'task-2',
     title: 'Complete DBMS Assignment',
     priority: 'High',
     category: 'College',
-    dateRange: 'Sep 12 → Sep 13',
+    startDate: today,
+    dueDate: addDays(today, 1),
+    ...deriveTaskDisplayDates(today, addDays(today, 1)),
     isCompleted: false,
-    dueDateStatus: {
-      type: 'due-tomorrow',
-      label: 'Due Tomorrow',
-      sublabel: 'Priority Focus'
-    },
-    createdAt: '2026-09-12T10:00:00.000Z'
+    createdAt: `${today}T10:00:00.000Z`
   },
   {
     id: 'task-3',
     title: 'Study DSA',
     priority: 'High',
     category: 'College',
-    dateRange: 'Sep 12 → Sep 15',
+    startDate: today,
+    dueDate: addDays(today, 3),
+    ...deriveTaskDisplayDates(today, addDays(today, 3)),
     isCompleted: false,
-    dueDateStatus: {
-      type: 'upcoming',
-      label: 'Due in 3 days',
-      sublabel: 'Sep 15'
-    },
-    createdAt: '2026-09-12T11:30:00.000Z'
+    createdAt: `${today}T11:30:00.000Z`
   },
   {
     id: 'task-4',
     title: 'Practice Flute',
     priority: 'Medium',
     category: 'Personal',
-    dateRange: 'Sep 12 → Sep 14',
+    startDate: today,
+    dueDate: today,
+    ...deriveTaskDisplayDates(today, today),
     isCompleted: false,
-    dueDateStatus: {
-      type: 'due-today',
-      label: 'Due Today',
-      sublabel: 'Evening Habit'
-    },
-    createdAt: '2026-09-12T14:00:00.000Z'
+    createdAt: `${today}T14:00:00.000Z`
   },
   // Completed Tasks to populate the Completed tab (12 items)
   {
@@ -63,7 +59,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Submit OS Lab Report',
     priority: 'High',
     category: 'College',
-    dateRange: 'Sep 08 → Sep 10',
+    startDate: '2026-09-08',
+    dueDate: '2026-09-10',
+    dateRange: formatDateRange('2026-09-08', '2026-09-10'),
     isCompleted: true,
     createdAt: '2026-09-08T08:00:00.000Z',
     completedAt: '2026-09-10T16:45:00.000Z'
@@ -73,7 +71,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Design Stitch UI components',
     priority: 'High',
     category: 'Projects',
-    dateRange: 'Sep 09 → Sep 11',
+    startDate: '2026-09-09',
+    dueDate: '2026-09-11',
+    dateRange: formatDateRange('2026-09-09', '2026-09-11'),
     isCompleted: true,
     createdAt: '2026-09-09T09:15:00.000Z',
     completedAt: '2026-09-11T18:20:00.000Z'
@@ -83,7 +83,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Setup Git Repository',
     priority: 'Medium',
     category: 'Projects',
-    dateRange: 'Sep 07 → Sep 08',
+    startDate: '2026-09-07',
+    dueDate: '2026-09-08',
+    dateRange: formatDateRange('2026-09-07', '2026-09-08'),
     isCompleted: true,
     createdAt: '2026-09-07T11:00:00.000Z',
     completedAt: '2026-09-08T14:10:00.000Z'
@@ -93,7 +95,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Review Linear Algebra Notes',
     priority: 'Medium',
     category: 'College',
-    dateRange: 'Sep 06 → Sep 08',
+    startDate: '2026-09-06',
+    dueDate: '2026-09-08',
+    dateRange: formatDateRange('2026-09-06', '2026-09-08'),
     isCompleted: true,
     createdAt: '2026-09-06T13:00:00.000Z',
     completedAt: '2026-09-08T19:00:00.000Z'
@@ -103,7 +107,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Clean workspace & setup IDE',
     priority: 'Low',
     category: 'Personal',
-    dateRange: 'Sep 05 → Sep 06',
+    startDate: '2026-09-05',
+    dueDate: null,
+    dateRange: formatDateRange('2026-09-05', null),
     isCompleted: true,
     createdAt: '2026-09-05T10:00:00.000Z',
     completedAt: '2026-09-06T11:30:00.000Z'
@@ -113,7 +119,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Team Sync for SIH submission',
     priority: 'High',
     category: 'Projects',
-    dateRange: 'Sep 08 → Sep 09',
+    startDate: '2026-09-08',
+    dueDate: '2026-09-09',
+    dateRange: formatDateRange('2026-09-08', '2026-09-09'),
     isCompleted: true,
     createdAt: '2026-09-08T15:00:00.000Z',
     completedAt: '2026-09-09T16:00:00.000Z'
@@ -123,7 +131,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Review Database Schema ER diagram',
     priority: 'High',
     category: 'College',
-    dateRange: 'Sep 09 → Sep 10',
+    startDate: '2026-09-09',
+    dueDate: '2026-09-10',
+    dateRange: formatDateRange('2026-09-09', '2026-09-10'),
     isCompleted: true,
     createdAt: '2026-09-09T14:00:00.000Z',
     completedAt: '2026-09-10T15:30:00.000Z'
@@ -133,7 +143,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Morning Hydration & Stretch',
     priority: 'Low',
     category: 'Personal',
-    dateRange: 'Sep 11 → Sep 11',
+    startDate: '2026-09-11',
+    dueDate: '2026-09-11',
+    dateRange: formatDateRange('2026-09-11', '2026-09-11'),
     isCompleted: true,
     createdAt: '2026-09-11T06:30:00.000Z',
     completedAt: '2026-09-11T07:15:00.000Z'
@@ -143,7 +155,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Algorithm Complexity Notes',
     priority: 'Medium',
     category: 'College',
-    dateRange: 'Sep 07 → Sep 09',
+    startDate: '2026-09-07',
+    dueDate: '2026-09-09',
+    dateRange: formatDateRange('2026-09-07', '2026-09-09'),
     isCompleted: true,
     createdAt: '2026-09-07T16:00:00.000Z',
     completedAt: '2026-09-09T18:00:00.000Z'
@@ -153,7 +167,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Write initial project specs',
     priority: 'High',
     category: 'Projects',
-    dateRange: 'Sep 06 → Sep 07',
+    startDate: '2026-09-06',
+    dueDate: '2026-09-07',
+    dateRange: formatDateRange('2026-09-06', '2026-09-07'),
     isCompleted: true,
     createdAt: '2026-09-06T10:30:00.000Z',
     completedAt: '2026-09-07T12:00:00.000Z'
@@ -163,7 +179,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Configure Vite + TypeScript environment',
     priority: 'Medium',
     category: 'Projects',
-    dateRange: 'Sep 05 → Sep 06',
+    startDate: '2026-09-05',
+    dueDate: '2026-09-06',
+    dateRange: formatDateRange('2026-09-05', '2026-09-06'),
     isCompleted: true,
     createdAt: '2026-09-05T14:00:00.000Z',
     completedAt: '2026-09-06T17:00:00.000Z'
@@ -173,7 +191,9 @@ export const INITIAL_TASKS: Task[] = [
     title: 'Prepare presentation slides',
     priority: 'High',
     category: 'College',
-    dateRange: 'Sep 04 → Sep 06',
+    startDate: '2026-09-04',
+    dueDate: '2026-09-06',
+    dateRange: formatDateRange('2026-09-04', '2026-09-06'),
     isCompleted: true,
     createdAt: '2026-09-04T12:00:00.000Z',
     completedAt: '2026-09-06T15:30:00.000Z'
