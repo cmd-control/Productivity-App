@@ -49,3 +49,25 @@ export function registerAndroidBackHandler(onBack: () => boolean): () => void {
     void listenerPromise.then((handle) => handle.remove());
   };
 }
+
+/**
+ * Registers a listener for native Android app resume (foregrounding) events.
+ */
+export function registerAndroidResumeHandler(onResume: () => void): () => void {
+  if (!Capacitor.isNativePlatform()) {
+    return () => {};
+  }
+
+  let removed = false;
+  const listenerPromise = CapacitorApp.addListener('appStateChange', ({ isActive }) => {
+    if (isActive) {
+      onResume();
+    }
+  });
+
+  return () => {
+    if (removed) return;
+    removed = true;
+    void listenerPromise.then((handle) => handle.remove());
+  };
+}

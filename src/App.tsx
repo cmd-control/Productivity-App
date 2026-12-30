@@ -26,7 +26,12 @@ import {
 import {
   initCapacitorApp,
   registerAndroidBackHandler,
+  registerAndroidResumeHandler,
 } from './services/capacitorBridge';
+import {
+  runDailyReset,
+  scheduleMidnightReset,
+} from './services/dailyResetService';
 import { storageFallback } from './services/storageFallback';
 import {
   isUuid,
@@ -105,6 +110,56 @@ export function App() {
   }, [handleGoBack]);
 
   useEffect(() => {
+    const performDailyCheck = () => {
+      const result = runDailyReset({
+        habits: habitsRef.current,
+        tasks: tasksRef.current,
+      });
+
+      if (result.habitsChanged) {
+        setHabits(result.habits);
+        storageFallback.saveHabits(result.habits);
+      }
+      if (result.tasksChanged) {
+        setTasks(result.tasks);
+        storageFallback.saveTasks(result.tasks);
+      }
+    };
+
+    // Run once on mount to reconcile initial localStorage state
+    performDailyCheck();
+
+    let cancelMidnightTimer = scheduleMidnightReset(performDailyCheck);
+
+    const handleResumeOrTimeChange = () => {
+      performDailyCheck();
+      cancelMidnightTimer();
+      cancelMidnightTimer = scheduleMidnightReset(performDailyCheck);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleResumeOrTimeChange();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleResumeOrTimeChange);
+    window.addEventListener('pageshow', handleResumeOrTimeChange);
+    window.addEventListener('timezonechange', handleResumeOrTimeChange);
+    const unregisterNativeResume = registerAndroidResumeHandler(handleResumeOrTimeChange);
+
+    return () => {
+      cancelMidnightTimer();
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleResumeOrTimeChange);
+      window.removeEventListener('pageshow', handleResumeOrTimeChange);
+      window.removeEventListener('timezonechange', handleResumeOrTimeChange);
+      unregisterNativeResume();
+    };
+  }, []);
+
+  useEffect(() => {
     applyAppearanceSettings(settings);
     saveSettings(settings);
   }, [settings]);
@@ -122,8 +177,20 @@ export function App() {
       const data = await loadWorkspaceData(uid);
       if (!isMounted) return;
 
-      setTasks(data.tasks);
-      setHabits(data.habits);
+      const resetResult = runDailyReset({
+        habits: data.habits,
+        tasks: data.tasks,
+      });
+
+      if (resetResult.tasksChanged) {
+        storageFallback.saveTasks(resetResult.tasks);
+      }
+      if (resetResult.habitsChanged) {
+        storageFallback.saveHabits(resetResult.habits);
+      }
+
+      setTasks(resetResult.tasks);
+      setHabits(resetResult.habits);
       setNotes(data.notes);
     };
 
